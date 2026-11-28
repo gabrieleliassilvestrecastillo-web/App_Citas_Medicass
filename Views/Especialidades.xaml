@@ -2,119 +2,205 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="App_Citas_Medicas.Views.Especialidades"
+             x:Name="PaginaEspecialidades"
              Title="Especialidades"
-             Shell.BackgroundColor="#cadaeb">
+             Shell.BackgroundColor="#cadaeb"
+             Background="#272642">
     <ScrollView>
 
-    <VerticalStackLayout Padding="10">
-        <!-- Formulario agregar especialidades -->
-        <Border Stroke="Black" 
-        StrokeThickness="1"
-        StrokeShape="RoundRectangle 20"
-        Background="AliceBlue">
-            <VerticalStackLayout Spacing="10" Padding="10">
-                <Label Text="Agregar Especialidad" 
-               FontAttributes="Bold" 
-               FontSize="20"
-               HorizontalOptions="Center"/>
-                <Entry Text="{Binding NombreEspecialidad}"
-               Placeholder="Especialidad" />
-                <Label Text="{Binding NombreEspecialidadError}" 
-                       TextColor="Red"/>
-                <Picker SelectedItem="{Binding ImagenSeleccionada}"
-                    Title="Seleccione una imagen">
-                    <Picker.Items>
-                        <x:String>psicologia.jpg</x:String>
-                        <x:String>neumologia.jpg</x:String>
-                        <x:String>menu.jpg</x:String>
-                        <x:String>especialidad.jpg</x:String>
-                        <x:String>corazon.jpg</x:String>
-                        <x:String>general.png</x:String>
-                        <x:String>ginecologia.png</x:String>
-                        <x:String>neurologia.png</x:String>
-                        <x:String>oftalmologia.png</x:String>
-                        <x:String>oncologia.png</x:String>
-                        <x:String>pediatria.png</x:String>
-                    </Picker.Items>
-                </Picker>
-                <Label Text="{Binding ImagenError}" 
-                       TextColor="Red"/>
-                <Picker SelectedItem="{Binding ColorFondoSeleccionado}" 
-                    Title="Seleccione un color">
-                    <Picker.Items>
-                        <x:String>Red</x:String>
-                        <x:String>LightBlue</x:String>
-                        <x:String>LightGreen</x:String>
-                        <x:String>LightPink</x:String>
-                        <x:String>LightYellow</x:String>
-                        <x:String>Lavender</x:String>
-                        <x:String>AliceBlue</x:String>
-                        <x:String>LightCyan</x:String>
-                        <x:String>MistyRose</x:String>
-                        <x:String>LemonChiffon</x:String>
-                        <x:String>LightGray</x:String>
-                    </Picker.Items>
-                </Picker>
-                <Label Text="{Binding ColorFondoError}" 
-                       TextColor="Red"/>
-                <Button Text="Guardar" 
-                Command="{Binding AgregarEspecialidadCommand}" 
-                BackgroundColor="#00c400" />
-            </VerticalStackLayout>
-        </Border>
+        <VerticalStackLayout Spacing="15" Padding="10">
 
-        <!-- Estilo de la cabecera de especialidades y vinculación con la lista de datos-->
-        <CollectionView 
-            ItemsSource="{Binding EspecialidadesGroupList}"                        
-            IsGrouped="True">
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="10">
+                <Button Text="Formulario"
+                        Command="{Binding AlternarFormularioCommand}"
+                        Grid.Column="0"
+                        Background="LightSlateGray"
+                        TextColor="white"
+                        FontSize="16"/>
 
-            <CollectionView.GroupHeaderTemplate>
-                <DataTemplate>
-                    <Border Stroke="Black"
-                            StrokeThickness="2"
-                            StrokeShape="RoundRectangle 40" 
-                            Margin="0">
-                        <Label Text="Especialidades" 
-                           FontSize="30" 
+                <Button Text="{Binding TextoModoEdicion}"
+                        Command="{Binding AlternarModoEdicionCommand}"
+                        Grid.Column="1"
+                        Background="LightSlateGray"
+                        TextColor="white"
+                        FontSize="16"/>
+            </Grid>
+
+            <!-- Formulario agregar / modificar especialidades -->
+            <Border IsVisible="{Binding FormularioVisible}"
+                    Stroke="Black" 
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 20"
+                    Background="#515070">
+                <VerticalStackLayout Spacing="10" Padding="12">
+                    <Label Text="{Binding TextoFormulario}" 
                            FontAttributes="Bold" 
-                           TextColor="black"
-                           BackgroundColor="#adecff"
-                           Padding="10"
-                           HorizontalTextAlignment="Center"/>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.GroupHeaderTemplate>
+                           FontSize="23"
+                           TextColor="white"
+                           HorizontalOptions="Center"/>
+                    <Entry Text="{Binding NombreEspecialidad}"
+                           Placeholder="Especialidad"
+                           PlaceholderColor="white"
+                           TextColor="white"
+                           FontSize="16"/>
+                    <Label Text="{Binding NombreEspecialidadError}" 
+                           TextColor="Red"
+                           FontAttributes="Bold"
+                           FontSize="14"/>
+                    <Picker SelectedItem="{Binding ImagenSeleccionada}"
+                            Title="Seleccione una imagen"
+                            TitleColor="white"
+                            TextColor="white"
+                            FontSize="16">
+                        <Picker.Items>
+                            <x:String>psicologia.jpg</x:String>
+                            <x:String>neumologia.jpg</x:String>
+                            <x:String>menu.jpg</x:String>
+                            <x:String>especialidad.jpg</x:String>
+                            <x:String>corazon.jpg</x:String>
+                            <x:String>general.png</x:String>
+                            <x:String>ginecologia.png</x:String>
+                            <x:String>neurologia.png</x:String>
+                            <x:String>oftalmologia.png</x:String>
+                            <x:String>oncologia.png</x:String>
+                            <x:String>pediatria.png</x:String>
+                        </Picker.Items>
+                    </Picker>
+                    <Label Text="{Binding ImagenError}" 
+                           TextColor="Red"
+                           FontAttributes="Bold"
+                           FontSize="14"/>
+                    <Picker SelectedItem="{Binding ColorFondoSeleccionado}" 
+                            Title="Seleccione un color"
+                            TitleColor="white"
+                            TextColor="white"
+                            FontSize="16">
+                        <Picker.Items>
+                            <x:String>Red</x:String>
+                            <x:String>LightBlue</x:String>
+                            <x:String>LightGreen</x:String>
+                            <x:String>LightPink</x:String>
+                            <x:String>LightYellow</x:String>
+                            <x:String>Lavender</x:String>
+                            <x:String>AliceBlue</x:String>
+                            <x:String>LightCyan</x:String>
+                            <x:String>MistyRose</x:String>
+                            <x:String>LemonChiffon</x:String>
+                            <x:String>LightGray</x:String>
+                        </Picker.Items>
+                    </Picker>
+                    <Label Text="{Binding ColorFondoError}" 
+                           TextColor="Red"
+                           FontAttributes="Bold"
+                           FontSize="14"/>
+                    <Grid ColumnDefinitions="*,*"
+                          ColumnSpacing="10"
+                          Margin="10,30,10,5">
+                        <Button Text="Guardar" 
+                                Command="{Binding AgregarEspecialidadCommand}"
+                                IsVisible="{Binding NoEnModoEdicion}"
+                                BackgroundColor="#00c400"
+                                TextColor="white"
+                                FontSize="17"
+                                Grid.ColumnSpan="2"/>
 
-            <!--Estilo de la lista de especialidades-->
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Border  BackgroundColor="{Binding ColorFondo}"
-                             Stroke="Black"                           
-                             StrokeThickness="1"                                        
-                             StrokeShape="RoundRectangle 10"                                            
-                             Margin="0,5"                                            
-                             Padding="3">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding VerDoctoresCommand}"/>
-                        </Border.GestureRecognizers>
-                        <HorizontalStackLayout Spacing="20">
-                            <Border Stroke="Black"
-                                    StrokeThickness="1"
-                                    StrokeShape="RoundRectangle 10">
-                                <Image Source="{Binding Imagen}"                                                          
-                                   WidthRequest="50"                
-                                   HeightRequest="50" />
-                            </Border>
-                            <Label Text="{Binding Nombre}"                       
-                                   VerticalOptions="Center"                        
-                                   FontSize="25"                       
-                                   TextColor="Black"                       
-                                   FontAttributes="Bold" />
-                        </HorizontalStackLayout>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </VerticalStackLayout>
-        </ScrollView>
+                        <Button Text="Actualizar"
+                                Command="{Binding ActualizarCommand}"
+                                IsVisible="{Binding EnModoEdicion}"
+                                TextColor="white"
+                                FontSize="17"
+                                Grid.Column="0"/>
+
+                        <Button Text="Eliminar"
+                                Command="{Binding EliminarEspecialidadCommand}"
+                                IsVisible="{Binding EnModoEdicion}"
+                                Background="Red"
+                                FontSize="17"
+                                Grid.Column="1"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Estilo de la cabecera de especialidades y vinculación con la lista de datos-->
+            <CollectionView 
+                ItemsSource="{Binding EspecialidadesGroupList}"                        
+                IsGrouped="True">
+
+                <CollectionView.GroupHeaderTemplate>
+                    <DataTemplate>
+                        <Border Stroke="Black"
+                                StrokeThickness="2"
+                                StrokeShape="RoundRectangle 40" 
+                                Margin="0">
+                            <Label Text="Especialidades" 
+                                   FontSize="32" 
+                                   FontAttributes="Bold" 
+                                   TextColor="black"
+                                   BackgroundColor="#adecff"
+                                   Padding="12"
+                                   HorizontalTextAlignment="Center"/>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.GroupHeaderTemplate>
+
+                <!--Estilo de la lista de especialidades-->
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="{Binding ColorFondo}"
+                                Stroke="Black"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 10"
+                                Margin="0,5"
+                                Padding="5">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding BindingContext.SeleccionarEspecialidadCommand, Source={x:Reference PaginaEspecialidades}}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto"
+                                  ColumnSpacing="10"
+                                  VerticalOptions="Center">
+                                <Border Grid.Column="0"
+                                        Stroke="Black"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 10">
+                                    <Image Source="{Binding Imagen}"
+                                           WidthRequest="50"
+                                           HeightRequest="50" />
+                                </Border>
+
+                                <Label Grid.Column="1"
+                                       Text="{Binding Nombre}"
+                                       VerticalOptions="Center"
+                                       FontSize="27"
+                                       TextColor="Black"
+                                       FontAttributes="Bold"
+                                       LineBreakMode="TailTruncation" />
+
+                                <Button Grid.Column="2"
+                                        Text="Doctores"
+                                        Command="{Binding BindingContext.VerDoctoresCommand, Source={x:Reference PaginaEspecialidades}}"
+                                        VerticalOptions="Center"                       
+                                        BackgroundColor="Khaki"
+                                        TextColor="Black"
+                                        FontSize="16"/>
+
+                                <Button Grid.Column="3"
+                                        Text="Eliminar"
+                                        Command="{Binding BindingContext.EliminarEspecialidadCommand, Source={x:Reference PaginaEspecialidades}}"
+                                        CommandParameter="{Binding .}"
+                                        IsVisible="{Binding BindingContext.EnModoEdicion, Source={x:Reference PaginaEspecialidades}}"
+                                        Background="Red"
+                                        FontSize="16"
+                                        VerticalOptions="Center"
+                                        HorizontalOptions="End" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

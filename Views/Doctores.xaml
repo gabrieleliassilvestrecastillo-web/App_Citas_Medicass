@@ -2,124 +2,196 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="App_Citas_Medicas.Views.Doctores"
+             x:Name="PaginaDoctores"
              Title="Doctores"
-             Shell.BackgroundColor="#cadaeb">
+             Shell.BackgroundColor="#cadaeb"
+             Background="#272642">
     <ScrollView>
         <VerticalStackLayout Spacing="15" Padding="15">
 
-        <Border x:Name="bFormulario"
-                Stroke="Black"
-                StrokeThickness="2"
-                StrokeShape="RoundRectangle 40" 
-                Margin="10,10,10,10"
-                Background="AliceBlue">
-            <VerticalStackLayout Padding="10">
-                <Label Text="Agregar Cita"
-                   FontAttributes="Bold" 
-                   FontSize="20"
-                   HorizontalOptions="Center"/>
-                <Entry Text="{Binding ImagenSeleccionada}"
-                   Placeholder="Imagen"/>
-                <Label Text="{Binding ImagenError}"
-                       TextColor="Red"/>
-                <Entry Text="{Binding NombreDoctor}"
-                   Placeholder="Nombre del doctor"/>
-                <Label Text="{Binding NombreDoctorError}"
-                       TextColor="Red"/>
-                <Entry Text="{Binding EspecialidadDoctor}"
-                   Placeholder="Especialidad"/>
-                <Label Text="{Binding EspecialidadDoctorError}"
-                       TextColor="Red"/>
-                <Entry Text="{Binding DiasConsultasDoctor}"
-                   Placeholder="Dias de consulta"/>
-                <Label Text="{Binding DiasConsultasDoctorError}"
-                       TextColor="Red"/>
-                <Entry Text="{Binding HorarioDoctor}"
-                   Placeholder="Horario"/>
-                <Label Text="{Binding HorarioDoctorError}"
-                       TextColor="Red"/>
-                <Button Text="Guardar"
-                    Command="{Binding AgregarDoctoeCommand}"
-                    BackgroundColor="#00c400" />
-            </VerticalStackLayout>
-        </Border>
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="10">
+                <Button Text="Formulario"
+                        Command="{Binding AlternarFormularioCommand}"
+                        Grid.Column="0"
+                        Background="LightSlateGray"/>
 
-        <CollectionView 
-            ItemsSource="{Binding DoctoresGroupList}"
-            IsGrouped="True">
+                <Button Text="{Binding TextoModoEdicion}"
+                        Command="{Binding AlternarModoEdicionCommand}"
+                        Grid.Column="1"
+                        Background="LightSlateGray"/>
+            </Grid>
 
-            <CollectionView.GroupHeaderTemplate>
-                <DataTemplate>
-                    <Border Stroke="Black"
-                            StrokeThickness="2"
-                            StrokeShape="RoundRectangle 40" 
-                            Margin="10,10,10,10">
-                        <Label Text="Fechas disponibles" 
-                           FontSize="30" 
+            <Border x:Name="bFormulario"
+                    IsVisible="{Binding FormularioVisible}"
+                    Stroke="Black"
+                    StrokeThickness="2"
+                    StrokeShape="RoundRectangle 40" 
+                    Margin="10,10,10,10"
+                    Background="#515070">
+                <VerticalStackLayout Padding="20,20,20,20">
+                    <Label Text="{Binding TextoFormulario}"
+                           TextColor="White"
                            FontAttributes="Bold" 
-                           TextColor="black"
-                           BackgroundColor="#f7f6dc"
-                           Padding="10"
-                           HorizontalTextAlignment="Center"/>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.GroupHeaderTemplate>
+                           FontSize="25"
+                           HorizontalOptions="Center"
+                           Margin="10,10,10,40"/>
+                    <Entry Text="{Binding IdDoctor}"
+                           Placeholder="Eliminar por Id"
+                           PlaceholderColor="#D0D0E0"
+                           TextColor="White"
+                           IsVisible="{Binding EnModoEdicion}"/>
+                    <Entry Text="{Binding ImagenSeleccionada}"
+                           Placeholder="Imagen"
+                           PlaceholderColor="#D0D0E0"
+                           TextColor="White"/>
+                    <Label Text="{Binding ImagenError}"
+                           TextColor="Red"/>
+                    <Entry Text="{Binding NombreDoctor}"
+                           Placeholder="Nombre del doctor"
+                           PlaceholderColor="#D0D0E0"
+                           TextColor="White"/>
+                    <Label Text="{Binding NombreDoctorError}"
+                           TextColor="Red"/>
+                    <Entry Text="{Binding EspecialidadDoctor}"
+                           Placeholder="Especialidad"
+                           PlaceholderColor="#D0D0E0"
+                           TextColor="White"/>
+                    <Label Text="{Binding EspecialidadDoctorError}"
+                           TextColor="Red"/>
+                    <Entry Text="{Binding DiasConsultasDoctor}"
+                           Placeholder="Dias de consulta"
+                           PlaceholderColor="#D0D0E0"
+                           TextColor="White"/>
+                    <Label Text="{Binding DiasConsultasDoctorError}"
+                           TextColor="Red"/>
+                    <Entry Text="{Binding HorarioDoctor}"
+                           Placeholder="Horario"
+                           PlaceholderColor="#D0D0E0"
+                           TextColor="White"/>
+                    <Label Text="{Binding HorarioDoctorError}"
+                           TextColor="Red"/>
+                    <Grid ColumnDefinitions="*,*"
+                          ColumnSpacing="10"
+                          Margin="10,30,10,5">
+                        <Button Text="Guardar"
+                                Command="{Binding AgregarDoctoeCommand}"
+                                IsVisible="{Binding NoEnModoEdicion}"
+                                BackgroundColor="#00c400"
+                                Grid.ColumnSpan="2"/>
 
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Border Stroke="Black"
-                        StrokeThickness="1"
-                        StrokeShape="RoundRectangle 20"
-                        Margin="7,5,7,20"
-                        BackgroundColor="#e8ebed">
-                        <Grid ColumnDefinitions="140, *" 
-                          ColumnSpacing="5" 
-                          Padding="5">
-                            <VerticalStackLayout Grid.Column="0" 
-                                                 Spacing="1" 
-                                                 VerticalOptions="Center" 
-                                                 HorizontalOptions="Center">
-                                <Label Text="{Binding Especialidad}"                                       
-                                   FontSize="15"
-                                   TextColor="Black"
-                                   FontAttributes="Bold"
+                        <Button Text="Actualizar"
+                                Command="{Binding ActualizarCommand}"
+                                IsVisible="{Binding EnModoEdicion}"
+                                BackgroundColor="#0088cc"
+                                Grid.Column="0"/>
+
+                        <Button Command="{Binding EliminarCommand}"
+                                Text="Eliminar"
+                                Background="Red"
+                                IsVisible="{Binding EnModoEdicion}"
+                                Grid.Column="1"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <CollectionView 
+                ItemsSource="{Binding DoctoresGroupList}"
+                IsGrouped="True">
+
+                <CollectionView.GroupHeaderTemplate>
+                    <DataTemplate>
+                        <Border Stroke="Black"
+                                StrokeThickness="2"
+                                StrokeShape="RoundRectangle 40" 
+                                Margin="10,10,10,10">
+                            <Label Text="Fechas disponibles" 
+                                   FontSize="30" 
+                                   FontAttributes="Bold" 
+                                   TextColor="black"
+                                   BackgroundColor="#f7f6dc"
+                                   Padding="10"
                                    HorizontalTextAlignment="Center"/>
-                                <Image Source="{Binding Imagen}"            
-                                       WidthRequest="60"                                    
-                                       HeightRequest="60" />
-                                <Label Text="{Binding Nombre}"                                                                            
-                                       FontSize="20"                                     
-                                       TextColor="Black"                                     
-                                       FontAttributes="Bold" 
-                                       HorizontalTextAlignment="Center"/>
-                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.GroupHeaderTemplate>
 
-                            <VerticalStackLayout Grid.Column="1" 
-                                                 Spacing="1" 
-                                                 VerticalOptions="Center" 
-                                                 HorizontalOptions="Center">
-                                <Label Text="{Binding DiasConsultas}"                                                                        
-                                       FontSize="20"                                     
-                                       TextColor="Black"                                     
-                                       FontAttributes="Bold" 
-                                       HorizontalTextAlignment="Center"/>
-                                <Label Text="{Binding Horario}"                                                     
-                                       FontSize="15"                           
-                                       TextColor="Black"                           
-                                       FontAttributes="Bold"
-                                       HorizontalTextAlignment="Center"/>
-                                <Button Text="Ver detalles"            
-                                        FontSize="15"
-                                        WidthRequest="150"
-                                        HeightRequest="40"
-                                        Background="Gray"
-                                        Command="{Binding RealizarCitasCommand}"/>
-                            </VerticalStackLayout>
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </VerticalStackLayout>
-        </ScrollView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Stroke="Black"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 20"
+                                Margin="7,5,7,20"
+                                BackgroundColor="#e8ebed">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding BindingContext.SeleccionarDoctorCommand, Source={x:Reference PaginaDoctores}}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="140, *" 
+                                  ColumnSpacing="5" 
+                                  Padding="5">
+                                <VerticalStackLayout Grid.Column="0" 
+                                                     Spacing="1" 
+                                                     VerticalOptions="Center" 
+                                                     HorizontalOptions="Center">
+                                    <Label Text="{Binding Id, StringFormat='ID: {0}'}"                                 
+                                           FontSize="15"
+                                           TextColor="Black"
+                                           FontAttributes="Bold"
+                                           HorizontalTextAlignment="Center"
+                                           IsVisible="{Binding BindingContext.EnModoEdicion, Source={x:Reference PaginaDoctores}}"/>
+                                    <Image Source="{Binding Imagen}"            
+                                           WidthRequest="60"                                    
+                                           HeightRequest="60" />
+                                    <Label Text="{Binding Nombre}"                                                                            
+                                           FontSize="20"                                     
+                                           TextColor="Black"                                     
+                                           FontAttributes="Bold" 
+                                           HorizontalTextAlignment="Center"/>
+                                    <Label Text="{Binding Especialidad}"                                          
+                                           FontSize="15"   
+                                           TextColor="Black" 
+                                           FontAttributes="Bold"   
+                                           HorizontalTextAlignment="Center"/>
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout Grid.Column="1" 
+                                                     Spacing="4" 
+                                                     VerticalOptions="Center" 
+                                                     HorizontalOptions="Center">
+                                    <Label Text="{Binding DiasConsultas}"                                                                        
+                                           FontSize="20"                                     
+                                           TextColor="Black"                                     
+                                           FontAttributes="Bold" 
+                                           HorizontalTextAlignment="Center"/>
+                                    <Label Text="{Binding Horario}"                                                     
+                                           FontSize="15"                           
+                                           TextColor="Black"                           
+                                           FontAttributes="Bold"
+                                           HorizontalTextAlignment="Center"/>
+                                    <Button Text="Ver detalles"            
+                                            FontSize="15"
+                                            WidthRequest="150"
+                                            HeightRequest="40"
+                                            Background="Gray"
+                                            HorizontalOptions="Center"
+                                            Command="{Binding BindingContext.RealizarCitasCommand, Source={x:Reference PaginaDoctores}}"/>
+                                    <Button Command="{Binding BindingContext.EliminarTarjetaCommand, Source={x:Reference PaginaDoctores}}"
+                                            CommandParameter="{Binding .}"
+                                            Text="Eliminar"            
+                                            FontSize="15"
+                                            WidthRequest="150"
+                                            HeightRequest="40"
+                                            Background="Red"
+                                            HorizontalOptions="Center"
+                                            IsVisible="{Binding BindingContext.EnModoEdicion, Source={x:Reference PaginaDoctores}}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

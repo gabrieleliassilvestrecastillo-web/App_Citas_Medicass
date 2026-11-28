@@ -2,98 +2,280 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="App_Citas_Medicas.Views.Registro"
-             Title="Registro">
+             x:Name="PaginaRegistro"
+             Title="Registro"
+             Background="#272642">
     <ScrollView>
-        <VerticalStackLayout Margin="10,10,10,10">
-            <Grid ColumnDefinitions="*,*"
-              RowDefinitions="*,*"
-              ColumnSpacing="10"
-              Margin="5,5,5,30">
-                <Label           
-                Text="Nombre"                                             
-                Grid.Row="0"                
-                Grid.Column="0"/>
-                <Entry Text="{Binding Nombre}"
-            Placeholder="Nombre"
-            Grid.Row="1"                                              
-            Grid.Column="0"
-            WidthRequest="150"
-            HorizontalOptions="Start"/>
-                <Label Text="{Binding NombreError}"
-                   TextColor="Red"
-                   Grid.Row="2"                                              
-                   Grid.Column="0"/>
-                <Label 
-            Text="Apellido"
-                Grid.Row="0"
-                Grid.Column="1"/>
-                <Entry Text="{Binding Apellido}"
-            Placeholder="Apellido"
-            Grid.Row="1"
-            Grid.Column="1"                       
-            WidthRequest="150"
-            HorizontalOptions="Start"/>
-                <Label Text="{Binding ApellidoError}"
-                   TextColor="Red"
-                   Grid.Row="1"
-                   Grid.Column="1"  />
+        <VerticalStackLayout Spacing="15" Padding="15">
+
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="10">
+                <Button Text="Formulario"
+                        Command="{Binding AlternarFormularioCommand}"
+                        Grid.Column="0"
+                        Background="LightSlateGray"
+                        TextColor="#141326"
+                        FontSize="16"/>
+
+                <Button Text="{Binding TextoModoEdicion}"
+                        Command="{Binding AlternarModoEdicionCommand}"
+                        Grid.Column="1"
+                        Background="LightSlateGray"
+                        TextColor="#141326"
+                        FontSize="16"/>
             </Grid>
-            <Label Text="Telefono"/>
-            <Entry Text="{Binding Telefono}"             
-               Placeholder="Telefono"
-               HorizontalOptions="Start"
-               WidthRequest="240"/>
-            <Label Text="{Binding TelefonoError}"
-               TextColor="Red"/>
-            <Label 
-          Text="  Cédula"/>
-            <Entry Text="{Binding Cedula}"
-          Placeholder="Cédula"
-          WidthRequest="240"
-          HorizontalOptions="Start"/>
-            <Label Text="{Binding CedulaError}"
-               TextColor="Red"/>
-            <Label 
-            Text="  Correo Electronico" />
-            <Entry Text="{Binding Correo}"
-            Placeholder="Correo Electronico"
-            WidthRequest="240"
-            HorizontalOptions="Start"/>
-            <Label Text="{Binding CorreoError}"
-               TextColor="Red"/>
-            <Label 
-            Text="  Contraseña" />
-            <Entry Text="{Binding Contrasena}"
-            Placeholder="Contraseña"
-               IsPassword="True"
-            WidthRequest="240"
-            HorizontalOptions="Start"/>
-            <Label Text="{Binding ContrasenaError}"
-               TextColor="Red"/>
-            <Button Command="{Binding AgregarUsuarioCommand}"
-            Text="Registrarse"
-            Margin="30,10,30,20"/>
-            <Label Text="Usuarios Registrados" FontAttributes="Bold" FontSize="16"/>
+
+            <!-- Formulario agregar / modificar usuario -->
+            <Border IsVisible="{Binding FormularioVisible}"
+                    Stroke="Black"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 20"
+                    Background="#515070">
+                <VerticalStackLayout Spacing="10" Padding="12">
+                    <Label Text="{Binding TextoFormulario}"
+                           FontAttributes="Bold"
+                           FontSize="23"
+                           TextColor="#F4F3FA"
+                           HorizontalOptions="Center"/>
+
+                    <Entry Text="{Binding IdUsuario}"
+                           Placeholder="ID de usuario"
+                           PlaceholderColor="#D8D6E8"
+                           TextColor="#F4F3FA"
+                           FontSize="16"
+                           IsVisible="{Binding EnModoEdicion}"/>
+
+                    <Grid ColumnDefinitions="*,*"
+                          RowDefinitions="Auto,Auto,Auto"
+                          ColumnSpacing="10"
+                          RowSpacing="5">
+                        <Label Text="Nombre"
+                               Grid.Row="0"
+                               Grid.Column="0"
+                               FontAttributes="Bold"
+                               FontSize="16"
+                               TextColor="#F4F3FA"/>
+                        <Entry Text="{Binding Nombre}"
+                               Placeholder="Nombre"
+                               PlaceholderColor="#D8D6E8"
+                               TextColor="#F4F3FA"
+                               FontSize="16"
+                               Grid.Row="1"
+                               Grid.Column="0"/>
+                        <Label Text="{Binding NombreError}"
+                               TextColor="Red"
+                               FontAttributes="Bold"
+                               FontSize="14"
+                               Grid.Row="2"
+                               Grid.Column="0"/>
+
+                        <Label Text="Apellido"
+                               Grid.Row="0"
+                               Grid.Column="1"
+                               FontAttributes="Bold"
+                               FontSize="16"
+                               TextColor="#F4F3FA"/>
+                        <Entry Text="{Binding Apellido}"
+                               Placeholder="Apellido"
+                               PlaceholderColor="#D8D6E8"
+                               TextColor="#F4F3FA"
+                               FontSize="16"
+                               Grid.Row="1"
+                               Grid.Column="1"/>
+                        <Label Text="{Binding ApellidoError}"
+                               TextColor="Red"
+                               FontAttributes="Bold"
+                               FontSize="14"
+                               Grid.Row="2"
+                               Grid.Column="1"/>
+                    </Grid>
+
+                    <Label Text="Telefono"
+                           FontAttributes="Bold"
+                           FontSize="16"
+                           TextColor="#F4F3FA"/>
+                    <Entry Text="{Binding Telefono}"
+                           Placeholder="Telefono"
+                           PlaceholderColor="#D8D6E8"
+                           TextColor="#F4F3FA"
+                           FontSize="16"/>
+                    <Label Text="{Binding TelefonoError}"
+                           TextColor="Red"
+                           FontAttributes="Bold"
+                           FontSize="14"/>
+
+                    <Label Text="Cédula"
+                           FontAttributes="Bold"
+                           FontSize="16"
+                           TextColor="#F4F3FA"/>
+                    <Entry Text="{Binding Cedula}"
+                           Placeholder="Cédula"
+                           PlaceholderColor="#D8D6E8"
+                           TextColor="#F4F3FA"
+                           FontSize="16"/>
+                    <Label Text="{Binding CedulaError}"
+                           TextColor="Red"
+                           FontAttributes="Bold"
+                           FontSize="14"/>
+
+                    <Label Text="Correo Electronico"
+                           FontAttributes="Bold"
+                           FontSize="16"
+                           TextColor="#F4F3FA"/>
+                    <Entry Text="{Binding Correo}"
+                           Placeholder="Correo Electronico"
+                           PlaceholderColor="#D8D6E8"
+                           TextColor="#F4F3FA"
+                           FontSize="16"/>
+                    <Label Text="{Binding CorreoError}"
+                           TextColor="Red"
+                           FontAttributes="Bold"
+                           FontSize="14"/>
+
+                    <Label Text="Contraseña"
+                           FontAttributes="Bold"
+                           FontSize="16"
+                           TextColor="#F4F3FA"/>
+                    <Entry Text="{Binding Contrasena}"
+                           Placeholder="Contraseña"
+                           PlaceholderColor="#D8D6E8"
+                           TextColor="#F4F3FA"
+                           FontSize="16"
+                           IsPassword="True"/>
+                    <Label Text="{Binding ContrasenaError}"
+                           TextColor="Red"
+                           FontAttributes="Bold"
+                           FontSize="14"/>
+
+                    <Button Command="{Binding AgregarUsuarioCommand}"
+                            Text="Registrarse"
+                            IsVisible="{Binding NoEnModoEdicion}"
+                            BackgroundColor="#00c400"
+                            TextColor="#0A1F0A"
+                            FontSize="17"
+                            Margin="10,20,10,5"/>
+
+                    <Grid ColumnDefinitions="*,*"
+                          ColumnSpacing="10"
+                          Margin="10,20,10,5"
+                          IsVisible="{Binding EnModoEdicion}">
+                        <Button Text="Actualizar"
+                                Command="{Binding ActualizarCommand}"
+                                BackgroundColor="#0088cc"
+                                TextColor="#071B26"
+                                FontSize="17"
+                                Grid.Column="0"/>
+
+                        <Button Text="Eliminar"
+                                Command="{Binding EliminarUsuarioCommand}"
+                                BackgroundColor="#ff0000"
+                                TextColor="White"
+                                FontSize="17"
+                                Grid.Column="1"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Usuarios Registrados"
+                   FontAttributes="Bold"
+                   FontSize="19"
+                   TextColor="#F4F3FA"/>
 
             <CollectionView ItemsSource="{Binding UsuariosGroupList}"
-                            IsGrouped="True"
-                            HeightRequest="250">
-
-                <CollectionView.GroupHeaderTemplate>
+                            IsGrouped="False">
+                <CollectionView.ItemTemplate>
                     <DataTemplate>
-                        <Grid ColumnDefinitions="*, *">
-                            <Label Text="{Binding Cedula}" 
-                               FontSize="20" 
-                               FontAttributes="Bold" 
-                               TextColor="DarkCyan" 
-                                   Grid.Column="1"/>
-                            <Label Text="{Binding Nombre}" 
-                               FontSize="20" 
-                               FontAttributes="Bold" 
-                               TextColor="DarkCyan"/>
-                        </Grid>
+                        <Border Stroke="Black"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 20"
+                                Margin="7,5,7,15"
+                                Padding="12"
+                                BackgroundColor="#e8ebed">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding BindingContext.SeleccionarUsuarioCommand, Source={x:Reference PaginaRegistro}}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+
+                            <VerticalStackLayout Spacing="7">
+                                <Label Text="Datos de la cuenta"
+                                       FontSize="19"
+                                       FontAttributes="Bold"
+                                       TextColor="DarkCyan"
+                                       HorizontalOptions="Center"/>
+
+                                <Label FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="Black"
+                                       HorizontalOptions="Start"
+                                       IsVisible="{Binding BindingContext.EnModoEdicion, Source={x:Reference PaginaRegistro}}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="ID: " FontAttributes="Bold"/>
+                                            <Span Text="{Binding Id}"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+
+                                <Label FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="Black"
+                                       HorizontalOptions="Start">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="Nombre: " FontAttributes="Bold"/>
+                                            <Span Text="{Binding Nombre}"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+
+                                <Label FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="Black"
+                                       HorizontalOptions="Start">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="Telefono: " FontAttributes="Bold"/>
+                                            <Span Text="{Binding Telefono}"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+
+                                <Label FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="Black"
+                                       HorizontalOptions="Start">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="Cedula: " FontAttributes="Bold"/>
+                                            <Span Text="{Binding Cedula}"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+
+                                <Label FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="Black"
+                                       HorizontalOptions="Start">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="Correo: " FontAttributes="Bold"/>
+                                            <Span Text="{Binding CorreoElectronico}"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+
+                                <Button Text="Eliminar"
+                                        Command="{Binding BindingContext.EliminarUsuarioCommand, Source={x:Reference PaginaRegistro}}"
+                                        CommandParameter="{Binding .}"
+                                        IsVisible="{Binding BindingContext.EnModoEdicion, Source={x:Reference PaginaRegistro}}"
+                                        BackgroundColor="#ff0000"
+                                        TextColor="White"
+                                        FontSize="16"/>
+                            </VerticalStackLayout>
+                        </Border>
                     </DataTemplate>
-                </CollectionView.GroupHeaderTemplate>
+                </CollectionView.ItemTemplate>
             </CollectionView>
         </VerticalStackLayout>
     </ScrollView>

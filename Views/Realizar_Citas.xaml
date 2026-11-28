@@ -2,103 +2,157 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="App_Citas_Medicas.Views.Realizar_Citas"
+             x:Name="PaginaRealizarCitas"
              Title="Realizar Cita"
-             Shell.BackgroundColor="#cadaeb">
+             Shell.BackgroundColor="#cadaeb"
+             Background="#272642">
     <ScrollView>
         <VerticalStackLayout Spacing="15" Padding="15">
 
-            <!-- agregar cita -->
-            <Border Stroke="Black" 
-                StrokeThickness="1"
-                StrokeShape="RoundRectangle 20"
-                Background="AliceBlue">
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="10">
+                <Button Text="Formulario"
+                        Command="{Binding AlternarFormularioCommand}"
+                        Grid.Column="0"
+                        Background="LightSlateGray"/>
+
+                <Button Text="{Binding TextoModoEdicion}"
+                        Command="{Binding AlternarModoEdicionCommand}"
+                        Grid.Column="1"
+                        Background="LightSlateGray"/>
+            </Grid>
+            
+            <Border IsVisible="{Binding FormularioVisible}"
+                    Stroke="Black" 
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 20"
+                    Background="AliceBlue">
                 <VerticalStackLayout Spacing="10" Padding="10">
-                    <Label Text="Agregar Cita" 
-               FontAttributes="Bold" 
-               FontSize="20"
-               HorizontalOptions="Center"/>
+                    <Label Text="{Binding TextoFormulario}" 
+                           FontAttributes="Bold" 
+                           FontSize="20"
+                           HorizontalOptions="Center"/>
+                    <Entry Text="{Binding IdCita}"
+                           Placeholder="ID de cita"/>
                     <Entry Text="{Binding Dia}" 
-               Placeholder="Dia" />
+                           Placeholder="Dia" />
                     <Label Text="{Binding DiaError}" 
-                       TextColor="Red"/>
+                           TextColor="Red"/>
                     <Entry Text="{Binding Hora}" 
-               Placeholder="Hora" />
+                           Placeholder="Hora" />
                     <Label Text="{Binding HoraError}" 
-                       TextColor="Red"/>
+                           TextColor="Red"/>
                     <Entry Text="{Binding Estado}" 
-               Placeholder="Estado" />
+                           Placeholder="Estado" />
                     <Label Text="{Binding EstadoError}" 
-                       TextColor="Red"/>
-                    <Button Text="Guardar" 
-                Command="{Binding AgregarCitaCommand}" 
-                BackgroundColor="#00c400" />
+                           TextColor="Red"/>
+                    <Grid ColumnDefinitions="*,*"
+                          ColumnSpacing="10"
+                          Margin="10,30,10,5">
+                        <Button Text="Guardar" 
+                                Command="{Binding AgregarCitaCommand}"
+                                IsVisible="{Binding NoEnModoEdicion}"
+                                BackgroundColor="#00c400"
+                                Grid.ColumnSpan="2"/>
+
+                        <Button Text="Actualizar"
+                                Command="{Binding ActualizarCommand}"
+                                IsVisible="{Binding EnModoEdicion}"
+                                BackgroundColor="#0088cc"
+                                Grid.Column="0"/>
+
+                        <Button Text="Eliminar" 
+                                Command="{Binding EliminarCitaCommand}"
+                                IsVisible="{Binding EnModoEdicion}"
+                                BackgroundColor="#ff0000"
+                                Grid.Column="1"/>
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
 
             <CollectionView  
-        ItemsSource="{Binding CitasGroupList}"       
-        IsGrouped="True">
+                ItemsSource="{Binding CitasGroupList}"       
+                IsGrouped="True">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
                         <Border Stroke="Black"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 20"
-                    Margin="7,5,7,20"
-                    BackgroundColor="#e8ebed">
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 20"
+                                Margin="7,5,7,20"
+                                BackgroundColor="#e8ebed">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding BindingContext.SeleccionarCitaCommand, Source={x:Reference PaginaRealizarCitas}}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
                             <Grid ColumnDefinitions="*, *, *"
-                      RowDefinitions="*, *, *"
-                      ColumnSpacing="5"
-                      RowSpacing="10"
-                      Padding="5">
+                                  RowDefinitions="Auto, Auto, Auto, Auto, Auto"
+                                  ColumnSpacing="5"
+                                  RowSpacing="10"
+                                  Padding="5">
+                                <Label Text="{Binding Id, StringFormat='ID: {0}'}"
+                                       FontSize="15"
+                                       TextColor="Black"
+                                       FontAttributes="Bold"
+                                       HorizontalTextAlignment="Center"
+                                       IsVisible="{Binding BindingContext.EnModoEdicion, Source={x:Reference PaginaRealizarCitas}}"
+                                       Grid.Row="0"
+                                       Grid.ColumnSpan="3"/>
                                 <Label Text="Dia"                                       
-                               FontSize="20"
-                               TextColor="Black"
-                               FontAttributes="Bold"                                  
-                               HorizontalTextAlignment="Center"
-                               Grid.Row="0"
-                               Grid.Column="0"/>
+                                       FontSize="20"
+                                       TextColor="Black"
+                                       FontAttributes="Bold"                                  
+                                       HorizontalTextAlignment="Center"
+                                       Grid.Row="1"
+                                       Grid.Column="0"/>
                                 <Label Text="Hora"                                                                            
-                               FontSize="20"                                     
-                               TextColor="Black"                                     
-                               FontAttributes="Bold" 
-                               HorizontalTextAlignment="Center"
-                               Grid.Row="0"
-                               Grid.Column="1"/>
+                                       FontSize="20"                                     
+                                       TextColor="Black"                                     
+                                       FontAttributes="Bold" 
+                                       HorizontalTextAlignment="Center"
+                                       Grid.Row="1"
+                                       Grid.Column="1"/>
                                 <Label Text="Estado"                                                                            
-                               FontSize="20"                                     
-                               TextColor="Black"                                     
-                               FontAttributes="Bold" 
-                               HorizontalTextAlignment="Center"
-                               Grid.Row="0"
-                               Grid.Column="2"/>
+                                       FontSize="20"                                     
+                                       TextColor="Black"                                     
+                                       FontAttributes="Bold" 
+                                       HorizontalTextAlignment="Center"
+                                       Grid.Row="1"
+                                       Grid.Column="2"/>
                                 <Label Text="{Binding Dia}"                                                                        
-                               FontSize="15"                                     
-                               TextColor="Black"                                     
-                               HorizontalTextAlignment="Center"
-                               Grid.Row="1"
-                               Grid.Column="0"/>
+                                       FontSize="15"                                     
+                                       TextColor="Black"                                     
+                                       HorizontalTextAlignment="Center"
+                                       Grid.Row="2"
+                                       Grid.Column="0"/>
                                 <Label Text="{Binding Hora}"                                                     
-                               FontSize="15"                           
-                               TextColor="Black"                           
-                               HorizontalTextAlignment="Center"
-                               Grid.Row="1"
-                               Grid.Column="1"/>
+                                       FontSize="15"                           
+                                       TextColor="Black"                           
+                                       HorizontalTextAlignment="Center"
+                                       Grid.Row="2"
+                                       Grid.Column="1"/>
                                 <Label Text="{Binding Estado}"                                                                        
-                               FontSize="15"                                     
-                               TextColor="Black"                                     
-                               HorizontalTextAlignment="Center"
-                               Grid.Row="1"
-                               Grid.Column="2"/>
+                                       FontSize="15"                                     
+                                       TextColor="Black"                                     
+                                       HorizontalTextAlignment="Center"
+                                       Grid.Row="2"
+                                       Grid.Column="2"/>
                                 <Button Text="Agendar"                                                    
-                                FontSize="20"
-                                TextColor="Black"
-                                FontAttributes="Bold"
-                                WidthRequest="200"
-                                HeightRequest="50"
-                                Background="#d4d2c5"
-                                Grid.Row="2"                               
-                                Grid.Column="1"/>
-
+                                        FontSize="20"
+                                        TextColor="Black"
+                                        FontAttributes="Bold"
+                                        WidthRequest="200"
+                                        HeightRequest="50"
+                                        Background="#d4d2c5"
+                                        Grid.Row="3"                               
+                                        Grid.Column="1"/>
+                                <Button Text="Eliminar"
+                                        Command="{Binding BindingContext.EliminarCitaCommand, Source={x:Reference PaginaRealizarCitas}}"
+                                        CommandParameter="{Binding .}"
+                                        IsVisible="{Binding BindingContext.EnModoEdicion, Source={x:Reference PaginaRealizarCitas}}"
+                                        BackgroundColor="#ff0000"   
+                                        Grid.Column="1"
+                                        Grid.Row="4"/>
                             </Grid>
                         </Border>
                     </DataTemplate>
