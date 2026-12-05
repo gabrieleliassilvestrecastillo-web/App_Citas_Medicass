@@ -7,21 +7,35 @@ using App_Citas_Medicas.Services;
 using App_Citas_Medicas.Views;
 
 namespace App_Citas_Medicas.ViewModels;
+
 public partial class EspecialidadesFormViewModel : ObservableObject
 {
     private static readonly Regex SoloLetras = new(@"^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$");
 
     [ObservableProperty] private ObservableCollection<EspecialidadesGroup> especialidadesGroupList = new();
-    [ObservableProperty] private string nombreEspecialidad;
-    [ObservableProperty] private string imagenSeleccionada;
-    [ObservableProperty] private string colorFondoSeleccionado;
+    [ObservableProperty] private string nombreEspecialidad = string.Empty;
+    [ObservableProperty] private string imagenSeleccionada = string.Empty;
+    [ObservableProperty] private string colorFondoSeleccionado = string.Empty;
+
+    // Antes vivían como <Picker.Items> en el XAML; se movieron acá para mostrarse como miniaturas/colores reales.
+    public List<string> ColoresDisponibles { get; } = new()
+    {
+        "Red", "LightBlue", "LightGreen", "LightPink", "LightYellow",
+        "Lavender", "AliceBlue", "LightCyan", "MistyRose", "LemonChiffon", "LightGray"
+    };
+
+    public List<string> ImagenesDisponibles { get; } = new()
+    {
+        "psicologia.jpg", "neumologia.jpg", "menu.jpg", "especialidad.jpg", "corazon.jpg",
+        "general.png", "ginecologia.png", "neurologia.png", "oftalmologia.png",
+        "oncologia.png", "pediatria.png"
+    };
 
     [ObservableProperty] private string nombreEspecialidadError = string.Empty;
     [ObservableProperty] private string imagenError = string.Empty;
     [ObservableProperty] private string colorFondoError = string.Empty;
 
-    [ObservableProperty]
-    private bool formularioVisible;
+    [ObservableProperty] private bool formularioVisible;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(NoEnModoEdicion))]
@@ -35,16 +49,32 @@ public partial class EspecialidadesFormViewModel : ObservableObject
 
     private Especialidad? _especialidadSeleccionada;
     private readonly EspecialidadesServices _especialidadesServices;
+    private readonly SesionService _sesionService;
 
-    public EspecialidadesFormViewModel(EspecialidadesServices especialidadesServices)
+    // Solo un administrador puede crear, modificar o eliminar especialidades.
+    public bool PuedeAdministrar => _sesionService.EsAdministrador;
+
+    public EspecialidadesFormViewModel(EspecialidadesServices especialidadesServices, SesionService sesionService)
     {
         _especialidadesServices = especialidadesServices;
-        CargarDatos();
+        _sesionService = sesionService;
     }
 
-    private void CargarDatos()
+    private async Task<bool> VerificarPermisoAsync()
     {
-        var listaEspecialidades = _especialidadesServices.GetEspecialidades();
+        if (PuedeAdministrar) return true;
+
+        if (Shell.Current?.CurrentPage is { } page)
+        {
+            await page.DisplayAlert("Sin permiso", "Solo un administrador puede crear o modificar especialidades.", "OK");
+        }
+        return false;
+    }
+
+    [RelayCommand]
+    public async Task CargarDatosAsync()
+    {
+        var listaEspecialidades = await _especialidadesServices.GetEspecialidadesAsync();
         EspecialidadesGroupList = new ObservableCollection<EspecialidadesGroup>
         {
             new EspecialidadesGroup("Especialidad", listaEspecialidades)
@@ -52,8 +82,10 @@ public partial class EspecialidadesFormViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void AlternarModoEdicion()
+    private async Task AlternarModoEdicion()
     {
+        if (!await VerificarPermisoAsync()) return;
+
         EnModoEdicion = !EnModoEdicion;
         if (!EnModoEdicion)
         {
@@ -62,20 +94,24 @@ public partial class EspecialidadesFormViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void AlternarFormulario()
+    private async Task AlternarFormulario()
     {
+        if (!await VerificarPermisoAsync()) return;
+
         FormularioVisible = !FormularioVisible;
         EnModoEdicion = false;
         Limpiar();
     }
 
     [RelayCommand]
-    private void SeleccionarEspecialidad(Especialidad? especialidad)
+    private async Task SeleccionarEspecialidad(Especialidad? especialidad)
     {
         if (especialidad == null) return;
+        if (!await VerificarPermisoAsync()) return;
 
         _especialidadSeleccionada = especialidad;
         NombreEspecialidad = especialidad.Nombre;
+        ImagenSeleccionada = especialidad.RutaImagen;
         ColorFondoSeleccionado = especialidad.ColorFondo;
 
         NombreEspecialidadError = string.Empty;
@@ -87,25 +123,33 @@ public partial class EspecialidadesFormViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task VerDoctores()
+    private async Task VerDoctores(Especialidad? especialidad)
     {
-        await Shell.Current.GoToAsync("Doctores");
+        if (especialidad is null || string.IsNullOrWhiteSpace(especialidad.Nombre))
+        {
+            await Shell.Current.GoToAsync("//DoctoresPage");
+            return;
+        }
+
+        string ruta = $"//DoctoresPage?especialidad={Uri.EscapeDataString(especialidad.Nombre.Trim())}";
+        await Shell.Current.GoToAsync(ruta);
     }
 
     [RelayCommand]
     private async Task AgregarEspecialidad()
     {
+        if (!await VerificarPermisoAsync()) return;
         if (!Validar()) return;
 
         var especialidad = new Especialidad
         {
             Nombre = NombreEspecialidad.Trim(),
-            Imagen = ImageSource.FromFile(ImagenSeleccionada!),
-            ColorFondo = ColorFondoSeleccionado!
+            RutaImagen = ImagenSeleccionada!.Trim(),
+            ColorFondo = ColorFondoSeleccionado!.Trim()
         };
-        _especialidadesServices.AgregarEspecialidad(especialidad);
 
-        CargarDatos();
+        await _especialidadesServices.AgregarEspecialidadAsync(especialidad);
+        await CargarDatosAsync();
 
         if (Shell.Current.CurrentPage != null)
         {
@@ -120,18 +164,19 @@ public partial class EspecialidadesFormViewModel : ObservableObject
     [RelayCommand]
     private async Task Actualizar()
     {
+        if (!await VerificarPermisoAsync()) return;
         if (_especialidadSeleccionada == null) return;
         if (!Validar()) return;
 
         var nuevaEspecialidad = new Especialidad
         {
             Nombre = NombreEspecialidad.Trim(),
-            Imagen = ImageSource.FromFile(ImagenSeleccionada!),
-            ColorFondo = ColorFondoSeleccionado!
+            RutaImagen = ImagenSeleccionada!.Trim(),
+            ColorFondo = ColorFondoSeleccionado!.Trim()
         };
 
-        _especialidadesServices.ActualizarEspecialidad(_especialidadSeleccionada, nuevaEspecialidad);
-        CargarDatos();
+        await _especialidadesServices.ActualizarEspecialidadAsync(nuevaEspecialidad);
+        await CargarDatosAsync();
 
         if (Shell.Current.CurrentPage != null)
         {
@@ -146,6 +191,8 @@ public partial class EspecialidadesFormViewModel : ObservableObject
     [RelayCommand]
     private async Task EliminarEspecialidad(Especialidad? especialidad)
     {
+        if (!await VerificarPermisoAsync()) return;
+
         Especialidad? objetivo = especialidad ?? _especialidadSeleccionada;
         if (objetivo == null) return;
 
@@ -160,8 +207,8 @@ public partial class EspecialidadesFormViewModel : ObservableObject
             if (!confirmar) return;
         }
 
-        _especialidadesServices.EliminarEspecialidad(objetivo);
-        CargarDatos();
+        await _especialidadesServices.EliminarEspecialidadAsync(objetivo);
+        await CargarDatosAsync();
 
         if (objetivo == _especialidadSeleccionada)
         {
@@ -228,12 +275,21 @@ public partial class EspecialidadesFormViewModel : ObservableObject
         }
     }
 
+    // Se llama al entrar a la pantalla y al cerrar sesión, para no dejar restos de una edición anterior.
+    public void ReiniciarFormulario()
+    {
+        EnModoEdicion = false;
+        FormularioVisible = false;
+        _especialidadSeleccionada = null;
+        Limpiar();
+    }
+
     private void Limpiar()
     {
         _especialidadSeleccionada = null;
         NombreEspecialidad = string.Empty;
-        ImagenSeleccionada = null;
-        ColorFondoSeleccionado = null;
+        ImagenSeleccionada = string.Empty;
+        ColorFondoSeleccionado = string.Empty;
 
         NombreEspecialidadError = string.Empty;
         ImagenError = string.Empty;

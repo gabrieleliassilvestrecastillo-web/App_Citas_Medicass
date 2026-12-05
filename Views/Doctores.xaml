@@ -14,12 +14,14 @@
                 <Button Text="Formulario"
                         Command="{Binding AlternarFormularioCommand}"
                         Grid.Column="0"
-                        Background="LightSlateGray"/>
+                        Background="LightSlateGray"
+                        IsVisible="{Binding PuedeAdministrar}"/>
 
                 <Button Text="{Binding TextoModoEdicion}"
                         Command="{Binding AlternarModoEdicionCommand}"
                         Grid.Column="1"
-                        Background="LightSlateGray"/>
+                        Background="LightSlateGray"
+                        IsVisible="{Binding PuedeAdministrar}"/>
             </Grid>
 
             <Border x:Name="bFormulario"
@@ -41,10 +43,42 @@
                            PlaceholderColor="#D0D0E0"
                            TextColor="White"
                            IsVisible="{Binding EnModoEdicion}"/>
-                    <Entry Text="{Binding ImagenSeleccionada}"
-                           Placeholder="Imagen"
-                           PlaceholderColor="#D0D0E0"
-                           TextColor="White"/>
+                    <Label Text="Imagen del doctor"
+                           TextColor="White"
+                           FontSize="14"/>
+                    <!-- Antes era un Entry de texto libre; ahora es una lista con el logo como única opción. -->
+                    <CollectionView ItemsSource="{Binding ImagenesDisponibles}"
+                                     SelectionMode="Single"
+                                     SelectedItem="{Binding ImagenSeleccionada}"
+                                     HeightRequest="90">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Stroke="White"
+                                        StrokeThickness="2"
+                                        StrokeShape="RoundRectangle 10"
+                                        Padding="3"
+                                        WidthRequest="70"
+                                        HeightRequest="70">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroup x:Name="CommonStates">
+                                            <VisualState x:Name="Normal" />
+                                            <VisualState x:Name="Selected">
+                                                <VisualState.Setters>
+                                                    <Setter Property="Stroke" Value="#00c400" />
+                                                    <Setter Property="StrokeThickness" Value="4" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                        </VisualStateGroup>
+                                    </VisualStateManager.VisualStateGroups>
+                                    <Image Source="{Binding .}"
+                                           Aspect="AspectFit" />
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
                     <Label Text="{Binding ImagenError}"
                            TextColor="Red"/>
                     <Entry Text="{Binding NombreDoctor}"
@@ -141,7 +175,7 @@
                                            FontAttributes="Bold"
                                            HorizontalTextAlignment="Center"
                                            IsVisible="{Binding BindingContext.EnModoEdicion, Source={x:Reference PaginaDoctores}}"/>
-                                    <Image Source="{Binding Imagen}"            
+                                    <Image Source="{Binding RutaImagen}"            
                                            WidthRequest="60"                                    
                                            HeightRequest="60" />
                                     <Label Text="{Binding Nombre}"                                                                            
@@ -170,13 +204,14 @@
                                            TextColor="Black"                           
                                            FontAttributes="Bold"
                                            HorizontalTextAlignment="Center"/>
-                                    <Button Text="Ver detalles"            
+                                    <Button Text="Ver detalles"
                                             FontSize="15"
                                             WidthRequest="150"
                                             HeightRequest="40"
                                             Background="Gray"
                                             HorizontalOptions="Center"
-                                            Command="{Binding BindingContext.RealizarCitasCommand, Source={x:Reference PaginaDoctores}}"/>
+                                            Command="{Binding BindingContext.RealizarCitasCommand, Source={x:Reference PaginaDoctores}}"
+                                            CommandParameter="{Binding .}"/>
                                     <Button Command="{Binding BindingContext.EliminarTarjetaCommand, Source={x:Reference PaginaDoctores}}"
                                             CommandParameter="{Binding .}"
                                             Text="Eliminar"            

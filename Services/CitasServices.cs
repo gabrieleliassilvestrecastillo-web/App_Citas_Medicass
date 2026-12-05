@@ -1,64 +1,97 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using SQLite;
 using App_Citas_Medicas.Data;
 
-namespace App_Citas_Medicas.Services
+namespace App_Citas_Medicas.Services;
+
+public class CitasServices
 {
-    public class CitasServisces
+    private static async Task<SQLiteAsyncConnection> ObtenerConexionAsync()
     {
-        private static int _siguienteId = 3;
-        public static List<CitasLista> citas = new List<CitasLista>
-        {
-    new CitasLista
-    {
-        Id = 1,
-        Dia = "Lunes",
-        Hora = "09:00 AM : 12:00 PM",
-        Estado = "Activa"
-    },
-    new CitasLista
-    {
-        Id = 2,
-        Dia = "Miércoles",
-        Hora = "11:30 AM : 4:00 PM",
-        Estado = "Activa"
+        await DatabaseService.InicializarAsync();
+        return DatabaseService.Connection;
     }
-        };
 
-        public List<CitasLista> GetCitas()
+    public async Task<List<CitasLista>> GetCitasAsync()
+    {
+        var db = await ObtenerConexionAsync();
+        return await db.Table<CitasLista>().ToListAsync();
+    }
+
+    public async Task<CitasLista?> GetCitaPorIdAsync(int id)
+    {
+        if (id <= 0)
+            return null;
+
+        var db = await ObtenerConexionAsync();
+        return await db.Table<CitasLista>()
+                       .FirstOrDefaultAsync(c => c.Id == id);
+    }
+
+    public async Task<int> AddCitaAsync(CitasLista cita)
+    {
+        ArgumentNullException.ThrowIfNull(cita);
+
+        var db = await ObtenerConexionAsync();
+        return await db.InsertAsync(cita);
+    }
+
+    public async Task<int> RemoveCitaAsync(CitasLista cita)
+    {
+        ArgumentNullException.ThrowIfNull(cita);
+
+        var db = await ObtenerConexionAsync();
+        return await db.DeleteAsync(cita);
+    }
+
+    public async Task<bool> ActualizarCitaAsync(CitasLista citaActualizada)
+    {
+        if (citaActualizada is null || citaActualizada.Id <= 0)
+            return false;
+
+        var db = await ObtenerConexionAsync();
+        int filasAfectadas = await db.UpdateAsync(citaActualizada);
+        return filasAfectadas > 0;
+    }
+    // Devuelve solo las citas que están agendadas Y que pertenecen al usuario indicado.
+    public async Task<List<CitasLista>> GetCitasAgendadasAsync(int usuarioId)
+    {
+        var db = await ObtenerConexionAsync();
+        var todas = await db.Table<CitasLista>().ToListAsync();
+        var agendadas = new List<CitasLista>();
+
+        foreach (CitasLista cita in todas)
         {
-            return citas;
+            bool estaAgendada = string.Equals(cita.Estado?.Trim(), "Agendada", StringComparison.OrdinalIgnoreCase);
+            bool esDelUsuario = cita.UsuarioId == usuarioId;
+
+            if (estaAgendada && esDelUsuario)
+            {
+                agendadas.Add(cita);
+            }
         }
 
-        public void AddCita(CitasLista cita)
-        {
-            cita.Id = _siguienteId++;
-            citas.Add(cita);
-        }
+        return agendadas;
+    }
 
-        public void RemoveCita(CitasLista cita)
-        {
-            citas.Remove(cita);
-        }
+    // Para el administrador: todas las citas agendadas, de cualquier usuario.
+    public async Task<List<CitasLista>> GetTodasCitasAgendadasAsync()
+    {
+        var db = await ObtenerConexionAsync();
+        var todas = await db.Table<CitasLista>().ToListAsync();
+        return todas
+            .Where(c => string.Equals(c.Estado?.Trim(), "Agendada", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
 
-        public bool ActualizarCita(CitasLista citaActualizada)
-        {
-            if (citaActualizada == null)
-                return false;
+    // El admin borra la cita liberando el horario, en vez de eliminar la fila 
+    public async Task<bool> CancelarCitaComoAdministradorAsync(int citaId)
+    {
+        var cita = await GetCitaPorIdAsync(citaId);
+        if (cita is null)
+            return false;
 
-            var existente = citas.FirstOrDefault(c => c.Id == citaActualizada.Id);
-            if (existente == null)
-                return false;
-
-            existente.Dia = citaActualizada.Dia;
-            existente.Hora = citaActualizada.Hora;
-            existente.Estado = citaActualizada.Estado;
-
-            return true;
-        }
+        cita.Estado = "Activa";
+        cita.UsuarioId = 0;
+        return await ActualizarCitaAsync(cita);
     }
 }

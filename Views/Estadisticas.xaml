@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="App_Citas_Medicas.Views.Estadisticas"
+             Title="Estadísticas"
+             Background="#272642">
+    <ScrollView>
+        <VerticalStackLayout Spacing="15" Padding="18">
+
+            <Label Text="Panel de Estadísticas"
+                   FontAttributes="Bold"
+                   FontSize="24"
+                   TextColor="#F4F3FA"
+                   HorizontalOptions="Center"/>
+
+            <Border Stroke="Black" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="15" BackgroundColor="#e8ebed">
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="5">
+                    <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center">
+                        <Label Text="{Binding TotalUsuarios}" FontSize="30" FontAttributes="Bold" TextColor="Black" HorizontalOptions="Center"/>
+                        <Label Text="Usuarios" FontSize="13" TextColor="Black" HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center">
+                        <Label Text="{Binding TotalDoctores}" FontSize="30" FontAttributes="Bold" TextColor="Black" HorizontalOptions="Center"/>
+                        <Label Text="Doctores" FontSize="13" TextColor="Black" HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center">
+                        <Label Text="{Binding TotalCitasAgendadas}" FontSize="30" FontAttributes="Bold" TextColor="Black" HorizontalOptions="Center"/>
+                        <Label Text="Citas agendadas" FontSize="13" TextColor="Black" HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <Border Stroke="Black" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="15" BackgroundColor="#e8ebed">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Doctor con más citas agendadas" FontAttributes="Bold" FontSize="16" TextColor="Black"/>
+                    <Label Text="{Binding DoctorConMasCitas}" FontSize="15" TextColor="Black"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Stroke="Black" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="15" BackgroundColor="#e8ebed">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Especialidad más solicitada" FontAttributes="Bold" FontSize="16" TextColor="Black"/>
+                    <Label Text="{Binding EspecialidadMasSolicitada}" FontSize="15" TextColor="Black"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Actualizar"
+                    Command="{Binding CargarEstadisticasCommand}"
+                    BackgroundColor="LightSlateGray"
+                    TextColor="#141326"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

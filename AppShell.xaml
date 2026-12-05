@@ -18,13 +18,13 @@
         Icon="menu.jpg"
         ContentTemplate="{DataTemplate local:Menu}"
         Route="MenuPage" />
-    
+
     <ShellContent
         Title="Especialidades"
         Icon="especialidad.jpg"
         ContentTemplate="{DataTemplate local:Especialidades}"
         Route="EspecialidadesPage" />
-    
+
     <ShellContent
         Title="Realizar Citas"
         Icon="citas.jpg"
@@ -36,9 +36,8 @@
         Icon="doct.jpg"
         ContentTemplate="{DataTemplate local:Doctores}"
         Route="DoctoresPage" />
-    
+
     <MenuItem Text="Cerrar Sesión"
               IconImageSource="salir.png"
               Clicked="CerrarSesion"/>
-
 </Shell>

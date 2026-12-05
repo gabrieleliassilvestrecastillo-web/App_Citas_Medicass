@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:conv="clr-namespace:App_Citas_Medicas.Converters"
              x:Class="App_Citas_Medicas.Views.Especialidades"
              x:Name="PaginaEspecialidades"
              Title="Especialidades"
              Shell.BackgroundColor="#cadaeb"
              Background="#272642">
+    <ContentPage.Resources>
+        <!-- Convierte el nombre de un color (texto) en un Color real para pintar cada cuadradito. -->
+        <conv:NombreColorAColorConverter x:Key="NombreColorAColor" />
+    </ContentPage.Resources>
     <ScrollView>
 
         <VerticalStackLayout Spacing="15" Padding="10">
@@ -17,14 +22,16 @@
                         Grid.Column="0"
                         Background="LightSlateGray"
                         TextColor="white"
-                        FontSize="16"/>
+                        FontSize="16"
+                        IsVisible="{Binding PuedeAdministrar}"/>
 
                 <Button Text="{Binding TextoModoEdicion}"
                         Command="{Binding AlternarModoEdicionCommand}"
                         Grid.Column="1"
                         Background="LightSlateGray"
                         TextColor="white"
-                        FontSize="16"/>
+                        FontSize="16"
+                        IsVisible="{Binding PuedeAdministrar}"/>
             </Grid>
 
             <!-- Formulario agregar / modificar especialidades -->
@@ -48,49 +55,81 @@
                            TextColor="Red"
                            FontAttributes="Bold"
                            FontSize="14"/>
-                    <Picker SelectedItem="{Binding ImagenSeleccionada}"
-                            Title="Seleccione una imagen"
-                            TitleColor="white"
-                            TextColor="white"
-                            FontSize="16">
-                        <Picker.Items>
-                            <x:String>psicologia.jpg</x:String>
-                            <x:String>neumologia.jpg</x:String>
-                            <x:String>menu.jpg</x:String>
-                            <x:String>especialidad.jpg</x:String>
-                            <x:String>corazon.jpg</x:String>
-                            <x:String>general.png</x:String>
-                            <x:String>ginecologia.png</x:String>
-                            <x:String>neurologia.png</x:String>
-                            <x:String>oftalmologia.png</x:String>
-                            <x:String>oncologia.png</x:String>
-                            <x:String>pediatria.png</x:String>
-                        </Picker.Items>
-                    </Picker>
-                    <Label Text="{Binding ImagenError}" 
+                    <Label Text="Seleccione una imagen"
+                           TextColor="white"
+                           FontSize="14"/>
+                    <!-- Antes era un Picker con nombres de archivo; ahora se ve la miniatura real de cada imagen. -->
+                    <CollectionView ItemsSource="{Binding ImagenesDisponibles}"
+                                     SelectionMode="Single"
+                                     SelectedItem="{Binding ImagenSeleccionada}"
+                                     HeightRequest="90">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Stroke="White"
+                                        StrokeThickness="2"
+                                        StrokeShape="RoundRectangle 10"
+                                        Padding="3"
+                                        WidthRequest="70"
+                                        HeightRequest="70">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroup x:Name="CommonStates">
+                                            <VisualState x:Name="Normal" />
+                                            <VisualState x:Name="Selected">
+                                                <VisualState.Setters>
+                                                    <Setter Property="Stroke" Value="#00c400" />
+                                                    <Setter Property="StrokeThickness" Value="4" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                        </VisualStateGroup>
+                                    </VisualStateManager.VisualStateGroups>
+                                    <Image Source="{Binding .}"
+                                           Aspect="AspectFill" />
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <Label Text="{Binding ImagenError}"
                            TextColor="Red"
                            FontAttributes="Bold"
                            FontSize="14"/>
-                    <Picker SelectedItem="{Binding ColorFondoSeleccionado}" 
-                            Title="Seleccione un color"
-                            TitleColor="white"
-                            TextColor="white"
-                            FontSize="16">
-                        <Picker.Items>
-                            <x:String>Red</x:String>
-                            <x:String>LightBlue</x:String>
-                            <x:String>LightGreen</x:String>
-                            <x:String>LightPink</x:String>
-                            <x:String>LightYellow</x:String>
-                            <x:String>Lavender</x:String>
-                            <x:String>AliceBlue</x:String>
-                            <x:String>LightCyan</x:String>
-                            <x:String>MistyRose</x:String>
-                            <x:String>LemonChiffon</x:String>
-                            <x:String>LightGray</x:String>
-                        </Picker.Items>
-                    </Picker>
-                    <Label Text="{Binding ColorFondoError}" 
+                    <Label Text="Seleccione un color"
+                           TextColor="white"
+                           FontSize="14"/>
+                    <!-- Lo mismo que con las imágenes: ahora se ve el cuadradito pintado de verdad. -->
+                    <CollectionView ItemsSource="{Binding ColoresDisponibles}"
+                                     SelectionMode="Single"
+                                     SelectedItem="{Binding ColorFondoSeleccionado}"
+                                     HeightRequest="60">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border BackgroundColor="{Binding ., Converter={StaticResource NombreColorAColor}}"
+                                        Stroke="White"
+                                        StrokeThickness="2"
+                                        StrokeShape="RoundRectangle 10"
+                                        WidthRequest="40"
+                                        HeightRequest="40">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroup x:Name="CommonStates">
+                                            <VisualState x:Name="Normal" />
+                                            <VisualState x:Name="Selected">
+                                                <VisualState.Setters>
+                                                    <Setter Property="Stroke" Value="Black" />
+                                                    <Setter Property="StrokeThickness" Value="4" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                        </VisualStateGroup>
+                                    </VisualStateManager.VisualStateGroups>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <Label Text="{Binding ColorFondoError}"
                            TextColor="Red"
                            FontAttributes="Bold"
                            FontSize="14"/>
@@ -179,14 +218,15 @@
                                        FontAttributes="Bold"
                                        LineBreakMode="TailTruncation" />
 
-                                <Button Grid.Column="2"
-                                        Text="Doctores"
-                                        Command="{Binding BindingContext.VerDoctoresCommand, Source={x:Reference PaginaEspecialidades}}"
-                                        VerticalOptions="Center"                       
-                                        BackgroundColor="Khaki"
-                                        TextColor="Black"
+                                <Button Grid.Column="2"        
+                                        Text="Doctores"        
+                                        Command="{Binding BindingContext.VerDoctoresCommand, Source={x:Reference PaginaEspecialidades}}"       
+                                        CommandParameter="{Binding .}"        
+                                        VerticalOptions="Center"                               
+                                        BackgroundColor="Khaki"        
+                                        TextColor="Black"        
                                         FontSize="16"/>
-
+                                
                                 <Button Grid.Column="3"
                                         Text="Eliminar"
                                         Command="{Binding BindingContext.EliminarEspecialidadCommand, Source={x:Reference PaginaEspecialidades}}"

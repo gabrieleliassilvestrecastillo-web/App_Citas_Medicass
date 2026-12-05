@@ -3,93 +3,178 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="App_Citas_Medicas.Views.Menu"
              Title="Menu"
-             Shell.BackgroundColor="#cadaeb">
-    
-    <VerticalStackLayout>
-        <Border Stroke="Black"
-                StrokeThickness="2"
-                StrokeShape="RoundRectangle 40"
-                Margin="10,10,10,70">
-            <Label             
-                Text="Seleccione el servicio deseado"            
-                FontSize="25"            
-                FontAttributes="Bold"            
-                VerticalOptions="Center"            
-                HorizontalOptions="Fill"             
-                HorizontalTextAlignment="Center"            
-                Background="#56d6fc" 
-                Padding="15"/>
-        </Border>
+             Shell.BackgroundColor="#cadaeb"
+             Background="#272642">
 
-        <!-- Configuracion de la interfaz de Doctores -->
-        <Border BackgroundColor="#d4fff3"         
-                Stroke="Black"        
-                StrokeThickness="3"        
-                StrokeShape="RoundRectangle 16"        
-                Padding="10"        
-                HorizontalOptions="Fill"        
-                VerticalOptions="Center"        
-                Margin="5,0,5,70">
-            <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="VerEspecialidades" />
-            </Border.GestureRecognizers>
-            <Grid ColumnDefinitions="80,*" ColumnSpacing="15" VerticalOptions="Center">
-                <Border BackgroundColor="Transparent"                 
-                        StrokeShape="RoundRectangle 100"                
-                        Stroke="Black"                
-                        StrokeThickness="1"                
-                        VerticalOptions="Center"                
-                        HeightRequest="80"                
-                        WidthRequest="80">
-                    <Image Source="doctores.png"                   
-                           Aspect="AspectFill"                   
-                           HeightRequest="80"                   
-                           WidthRequest="80"                   
-                           Margin="0"                   
-                           SemanticProperties.Description="imagen de doctores" />
-                </Border >
-                <Label Grid.Column="1"               
-                       Text="Ver Especialidades"             
-                       FontSize="32"               
-                       FontAttributes="Bold"               
-                       VerticalOptions="Center" />
-            </Grid>
-        </Border>
-        
-        <!-- Configuracion de la interfaz de mis citas -->
-        <Border BackgroundColor="#fc5b63" 
-                Stroke="Black"
-                StrokeThickness="3"
-                StrokeShape="RoundRectangle 16"
-                Padding="10"
-                HorizontalOptions="Fill"
-                VerticalOptions="Center"
-                Margin="5,0,5,70">
-            <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="VerMisCitas" />
-            </Border.GestureRecognizers>
-            <Grid ColumnDefinitions="80,*" ColumnSpacing="15" VerticalOptions="Center">
-                <Border BackgroundColor="Transparent"          
-                        StrokeShape="RoundRectangle 100"
-                        Stroke="Black"         
-                        StrokeThickness="1"         
-                        VerticalOptions="Center"         
-                        HeightRequest="80"      
-                        WidthRequest="80">
-                    <Image Source="citas.jpg"            
-                           Aspect="AspectFill"            
-                           HeightRequest="80"            
-                           WidthRequest="80"            
-                           Margin="0"         
-                           SemanticProperties.Description="imagen de citas" />
-                </Border >
-                <Label Grid.Column="1"        
-                       Text="Mis citas"        
-                       FontSize="32"        
-                       FontAttributes="Bold"        
-                       VerticalOptions="Center" />
-            </Grid>
-        </Border>
+    <ScrollView>
+        <VerticalStackLayout Spacing="18" Padding="15,15,15,25">
 
-    </VerticalStackLayout>
+            <Border Stroke="Black"
+                    StrokeThickness="2"
+                    StrokeShape="RoundRectangle 40"
+                    Margin="0,0,0,10">
+                <Label
+                    Text="Seleccione el servicio deseado"
+                    FontSize="22"
+                    FontAttributes="Bold"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Fill"
+                    HorizontalTextAlignment="Center"
+                    Background="#56d6fc"
+                    Padding="15"/>
+            </Border>
+
+            <!-- Configuracion de la interfaz de Doctores -->
+            <Border BackgroundColor="#d4fff3"
+                    Stroke="Black"
+                    StrokeThickness="3"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="10"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Center">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="VerEspecialidades" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="80,*" ColumnSpacing="15" VerticalOptions="Center">
+                    <Border BackgroundColor="Transparent"
+                            StrokeShape="RoundRectangle 100"
+                            Stroke="Black"
+                            StrokeThickness="1"
+                            VerticalOptions="Center"
+                            HeightRequest="70"
+                            WidthRequest="70">
+                        <Image Source="doctores.png"
+                               Aspect="AspectFill"
+                               HeightRequest="70"
+                               WidthRequest="70"
+                               Margin="0"
+                               SemanticProperties.Description="imagen de doctores" />
+                    </Border >
+                    <Label Grid.Column="1"
+                           Text="Ver Especialidades"
+                           FontSize="26"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Configuracion de la interfaz de mis citas -->
+            <Border BackgroundColor="#fc5b63"
+                    Stroke="Black"
+                    StrokeThickness="3"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="10"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Center">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="VerMisCitas" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="80,*" ColumnSpacing="15" VerticalOptions="Center">
+                    <Border BackgroundColor="Transparent"
+                            StrokeShape="RoundRectangle 100"
+                            Stroke="Black"
+                            StrokeThickness="1"
+                            VerticalOptions="Center"
+                            HeightRequest="70"
+                            WidthRequest="70">
+                        <Image Source="citas.jpg"
+                               Aspect="AspectFill"
+                               HeightRequest="70"
+                               WidthRequest="70"
+                               Margin="0"
+                               SemanticProperties.Description="imagen de citas" />
+                    </Border >
+                    <Label Grid.Column="1"
+                           Text="Mis citas"
+                           FontSize="26"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Separador y tarjetas exclusivas de administrador -->
+            <BoxView x:Name="SeparadorAdmin"
+                     IsVisible="False"
+                     HeightRequest="1"
+                     BackgroundColor="#4a4870"
+                     Margin="0,8"/>
+
+            <Label x:Name="EtiquetaAdmin"
+                   IsVisible="False"
+                   Text="OPCIONES DE ADMINISTRADOR"
+                   FontSize="13"
+                   FontAttributes="Bold"
+                   TextColor="#9b99c2"
+                   HorizontalOptions="Center"/>
+
+            <!-- Solo visible para administradores: crear otra cuenta de administrador -->
+            <Border x:Name="TarjetaCrearAdmin"
+                    IsVisible="False"
+                    BackgroundColor="#ffe08a"
+                    Stroke="Black"
+                    StrokeThickness="3"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="10"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Center">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="VerCrearAdministrador" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="80,*" ColumnSpacing="15" VerticalOptions="Center">
+                    <Border BackgroundColor="Transparent"
+                            StrokeShape="RoundRectangle 100"
+                            Stroke="Black"
+                            StrokeThickness="1"
+                            VerticalOptions="Center"
+                            HeightRequest="70"
+                            WidthRequest="70">
+                        <Label Text="👤+"
+                               FontSize="26"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </Border>
+                    <Label Grid.Column="1"
+                           Text="Crear Administrador"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Solo visible para administradores: panel de estadísticas -->
+            <Border x:Name="TarjetaEstadisticas"
+                    IsVisible="False"
+                    BackgroundColor="#9be8a4"
+                    Stroke="Black"
+                    StrokeThickness="3"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="10"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Center">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="VerEstadisticas" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="80,*" ColumnSpacing="15" VerticalOptions="Center">
+                    <Border BackgroundColor="Transparent"
+                            StrokeShape="RoundRectangle 100"
+                            Stroke="Black"
+                            StrokeThickness="1"
+                            VerticalOptions="Center"
+                            HeightRequest="70"
+                            WidthRequest="70">
+                        <Label Text="📊"
+                               FontSize="26"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </Border>
+                    <Label Grid.Column="1"
+                           Text="Estadísticas"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

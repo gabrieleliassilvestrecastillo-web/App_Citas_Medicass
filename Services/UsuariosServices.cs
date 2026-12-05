@@ -1,68 +1,63 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using SQLite;
 using App_Citas_Medicas.Data;
 
-namespace App_Citas_Medicas.Services
+namespace App_Citas_Medicas.Services;
+
+// Capa que habla directo con la base de datos para todo lo de usuarios (CRUD de la tabla Usuarios).
+public class UsuariosServices
 {
-    public class UsuariosServices
+    // Se asegura de que la BD ya esté creada antes de cualquier consulta.
+    private static async Task<SQLiteAsyncConnection> ObtenerConexionAsync()
     {
-        public static List<UsuariosLista> usuarios = new List<UsuariosLista>
-        {
-    new UsuariosLista
-    {
-        Id = 1,
-        Nombre = "Carlos",
-        Apellido = "Perez",
-        Cedula = "026-9323821-8",
-        CorreoElectronico = "carlosPerez@correo.com",
-        Telefono = "8095550142",
-        Contrasena = "asjkfhj"
-    },
-    new UsuariosLista
-    {
-        Id = 2,
-        Nombre = "María",
-        Apellido = "De la Roza",
-        Cedula = "028-2715824-0",
-        CorreoElectronico = "mariaDelaRoza213@correo.com",
-        Telefono = "8297281486",
-        Contrasena = "asdjkhf"
+        await DatabaseService.InicializarAsync();
+        return DatabaseService.Connection;
     }
-        };
 
-        public List<UsuariosLista> GetUsuarios()
-        {
-            return usuarios;
-        }
-        private static int _siguienteId = 3;
+    public async Task<List<UsuariosLista>> GetUsuariosAsync()
+    {
+        var db = await ObtenerConexionAsync();
+        return await db.Table<UsuariosLista>().ToListAsync();
+    }
 
-        public void AddUsuario(UsuariosLista usuario)
-        {
-            usuario.Id = _siguienteId++;
-            usuarios.Add(usuario);
-        }
-        public void RemoveUsuario(UsuariosLista usuario)
-        {
-            usuarios.Remove(usuario);
-        }
-        public bool ActualizarUsuario(UsuariosLista usuarioActualizado)
-        {
-            var usuarioExistente = usuarios.FirstOrDefault(u => u.Id == usuarioActualizado.Id);
-            if (usuarioExistente == null)
-            {
-                return false;
-            }
+    // Busca por correo sin importar mayúsculas/minúsculas ni espacios de más.
+    public async Task<UsuariosLista?> GetUsuarioPorCorreoAsync(string correo)
+    {
+        if (string.IsNullOrWhiteSpace(correo))
+            return null;
 
-            usuarioExistente.Nombre = usuarioActualizado.Nombre;
-            usuarioExistente.Apellido = usuarioActualizado.Apellido;
-            usuarioExistente.Cedula = usuarioActualizado.Cedula;
-            usuarioExistente.Telefono = usuarioActualizado.Telefono;
-            usuarioExistente.CorreoElectronico = usuarioActualizado.CorreoElectronico;
-            usuarioExistente.Contrasena = usuarioActualizado.Contrasena;
-            return true;
-        }
+        var correoLimpio = correo.Trim().ToLowerInvariant();
+        var db = await ObtenerConexionAsync();
+
+        var usuarios = await db.Table<UsuariosLista>().ToListAsync();
+        return usuarios.FirstOrDefault(u =>
+            !string.IsNullOrWhiteSpace(u.CorreoElectronico) &&
+            u.CorreoElectronico.Trim().ToLowerInvariant() == correoLimpio);
+    }
+
+    public async Task<int> AddUsuarioAsync(UsuariosLista usuario)
+    {
+        ArgumentNullException.ThrowIfNull(usuario);
+
+        var db = await ObtenerConexionAsync();
+        return await db.InsertAsync(usuario);
+    }
+
+    // Devuelve true solo si de verdad actualizó algo (si el Id no existía, no hace nada).
+    public async Task<bool> UpdateUsuarioAsync(UsuariosLista usuarioActualizado)
+    {
+        if (usuarioActualizado is null || usuarioActualizado.Id <= 0)
+            return false;
+
+        var db = await ObtenerConexionAsync();
+        int filasAfectadas = await db.UpdateAsync(usuarioActualizado);
+        return filasAfectadas > 0;
+    }
+
+    public async Task<int> RemoveUsuarioAsync(UsuariosLista usuario)
+    {
+        ArgumentNullException.ThrowIfNull(usuario);
+
+        var db = await ObtenerConexionAsync();
+        return await db.DeleteAsync(usuario);
     }
 }

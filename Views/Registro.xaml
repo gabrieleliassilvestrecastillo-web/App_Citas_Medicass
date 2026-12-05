@@ -4,6 +4,7 @@
              x:Class="App_Citas_Medicas.Views.Registro"
              x:Name="PaginaRegistro"
              Title="Registro"
+             Shell.FlyoutBehavior="Disabled"
              Background="#272642">
     <ScrollView>
         <VerticalStackLayout Spacing="15" Padding="15">
@@ -22,7 +23,8 @@
                         Grid.Column="1"
                         Background="LightSlateGray"
                         TextColor="#141326"
-                        FontSize="16"/>
+                        FontSize="16"
+                        IsVisible="{Binding PuedeAdministrar}"/>
             </Grid>
 
             <!-- Formulario agregar / modificar usuario -->

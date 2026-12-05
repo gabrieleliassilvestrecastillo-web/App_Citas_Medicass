@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="App_Citas_Medicas.Views.CrearAdministrador"
+             Title="Crear Administrador"
+             Background="#272642">
+    <ScrollView>
+        <VerticalStackLayout Spacing="12" Padding="15">
+
+            <Label Text="Crear cuenta de Administrador"
+                   FontAttributes="Bold"
+                   FontSize="22"
+                   TextColor="#F4F3FA"
+                   HorizontalOptions="Center"/>
+
+            <Label Text="Solo un administrador puede crear otras cuentas de administrador."
+                   FontSize="14"
+                   TextColor="#D8D6E8"
+                   HorizontalTextAlignment="Center"/>
+
+            <Label Text="Nombre" FontAttributes="Bold" TextColor="#F4F3FA"/>
+            <Entry Text="{Binding Nombre}" Placeholder="Nombre" TextColor="#F4F3FA" PlaceholderColor="#D8D6E8"/>
+            <Label Text="{Binding NombreError}" TextColor="Red"/>
+
+            <Label Text="Apellido" FontAttributes="Bold" TextColor="#F4F3FA"/>
+            <Entry Text="{Binding Apellido}" Placeholder="Apellido" TextColor="#F4F3FA" PlaceholderColor="#D8D6E8"/>
+            <Label Text="{Binding ApellidoError}" TextColor="Red"/>
+
+            <Label Text="Cédula" FontAttributes="Bold" TextColor="#F4F3FA"/>
+            <Entry Text="{Binding Cedula}" Placeholder="Cédula" TextColor="#F4F3FA" PlaceholderColor="#D8D6E8"/>
+            <Label Text="{Binding CedulaError}" TextColor="Red"/>
+
+            <Label Text="Teléfono" FontAttributes="Bold" TextColor="#F4F3FA"/>
+            <Entry Text="{Binding Telefono}" Placeholder="Teléfono" TextColor="#F4F3FA" PlaceholderColor="#D8D6E8"/>
+            <Label Text="{Binding TelefonoError}" TextColor="Red"/>
+
+            <Label Text="Correo Electrónico" FontAttributes="Bold" TextColor="#F4F3FA"/>
+            <Entry Text="{Binding Correo}" Placeholder="Correo Electrónico" TextColor="#F4F3FA" PlaceholderColor="#D8D6E8"/>
+            <Label Text="{Binding CorreoError}" TextColor="Red"/>
+
+            <Label Text="Contraseña" FontAttributes="Bold" TextColor="#F4F3FA"/>
+            <Entry Text="{Binding Contrasena}" Placeholder="Contraseña" IsPassword="True" TextColor="#F4F3FA" PlaceholderColor="#D8D6E8"/>
+            <Label Text="{Binding ContrasenaError}" TextColor="Red"/>
+
+            <Button Text="Crear Administrador"
+                    Command="{Binding CrearAdministradorCommand}"
+                    BackgroundColor="#00c400"
+                    TextColor="#0A1F0A"
+                    FontSize="17"
+                    Margin="10,25,10,5"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

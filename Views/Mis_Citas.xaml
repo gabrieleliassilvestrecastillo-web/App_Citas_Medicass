@@ -2,13 +2,69 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="App_Citas_Medicas.Views.Mis_Citas"
-             Title="Mis_Citas">
-    <VerticalStackLayout>
-        <Label 
-            Text="NO HAY"
-            FontSize="210"
-            HorizontalTextAlignment="Center"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+             Title="Mis_Citas"
+             Shell.BackgroundColor="#cadaeb"
+             Background="#272642">
+
+    <CollectionView ItemsSource="{Binding MisCitasList}" Margin="15">
+        <CollectionView.EmptyView>
+            <Label Text="NO HAY"
+                   TextColor="White"
+                   FontSize="60"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center"
+                   VerticalOptions="Center"
+                   HorizontalOptions="Center" />
+        </CollectionView.EmptyView>
+
+        <CollectionView.ItemTemplate>
+            <DataTemplate>
+                <Border Stroke="Black"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 20"
+                        Margin="0,0,0,15"
+                        Padding="12"
+                        BackgroundColor="#e8ebed">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding FechaProxima, StringFormat='Próxima fecha: {0}'}"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="Black" />
+                        <Label Text="{Binding Hora, StringFormat='Hora: {0}'}"
+                               FontSize="16"
+                               TextColor="Black" />
+                        <Label Text="{Binding Estado, StringFormat='Estado: {0}'}"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="Black" />
+                        <Label Text="{Binding DoctorNombre, StringFormat='Doctor: {0}'}"
+                               FontSize="16"
+                               TextColor="Black" />
+
+                        <!-- Solo el administrador ve a quién pertenece cada cita y puede eliminarla. -->
+                        <Label Text="{Binding UsuarioNombre, StringFormat='Paciente: {0}'}"
+                               FontSize="16"
+                               TextColor="Black"
+                               IsVisible="{Binding BindingContext.PuedeAdministrar, Source={RelativeSource AncestorType={x:Type ContentPage}}}" />
+
+                        <Button Text="Eliminar cita"
+                                Command="{Binding BindingContext.EliminarCitaCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
+                                CommandParameter="{Binding .}"
+                                BackgroundColor="#fc5b63"
+                                TextColor="White"
+                                FontSize="14"
+                                IsVisible="{Binding BindingContext.PuedeAdministrar, Source={RelativeSource AncestorType={x:Type ContentPage}}}" />
+
+                        <Button Text="Compartir cita"
+                                Command="{Binding BindingContext.CompartirCitaCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
+                                CommandParameter="{Binding .}"
+                                BackgroundColor="#0088cc"
+                                TextColor="White"
+                                FontSize="14" />
+                    </VerticalStackLayout>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+
 </ContentPage>

@@ -5,9 +5,20 @@ namespace App_Citas_Medicas.Views;
 
 public partial class Especialidades : ContentPage
 {
-    public Especialidades()
+    private readonly EspecialidadesFormViewModel _viewModel;
+
+    // Antes se creaba el ViewModel a mano con "new"; ahora llega por inyección porque necesita SesionService.
+    public Especialidades(EspecialidadesFormViewModel viewModel)
     {
         InitializeComponent();
-        BindingContext = new EspecialidadesFormViewModel(new EspecialidadesServices());
+        BindingContext = _viewModel = viewModel;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await DatabaseService.InicializarAsync();
+        _viewModel.ReiniciarFormulario();
+        await _viewModel.CargarDatosAsync();
     }
 }

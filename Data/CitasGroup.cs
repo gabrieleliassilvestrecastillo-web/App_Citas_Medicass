@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 
 namespace App_Citas_Medicas.Data
 {
+    // Envoltorio para agrupar citas en el CollectionView (IsGrouped="True" en Realizar_Citas.xaml).
     public class CitasGroup : List<CitasLista>
     {
         public string Name { get; set; }
@@ -14,6 +15,6 @@ namespace App_Citas_Medicas.Data
         public CitasGroup(string name, List<CitasLista> citas) : base (citas)
         {
             Name = name;
-        }   
+        }
     }
 }

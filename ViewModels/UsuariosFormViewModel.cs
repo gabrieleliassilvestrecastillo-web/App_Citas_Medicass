@@ -6,18 +6,23 @@ using App_Citas_Medicas.Data;
 using App_Citas_Medicas.Services;
 
 namespace App_Citas_Medicas.ViewModels;
+
+// ViewModel de "Registro": registro público + administración de usuarios (ver PuedeAdministrar).
 public partial class UsuariosFormViewModel : ObservableObject
 {
     private static readonly Regex SoloLetras = new(@"^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$");
 
     [ObservableProperty] private ObservableCollection<UsuariosLista> usuariosGroupList = new();
     [ObservableProperty] private int idUsuario;
-    [ObservableProperty] private string nombre;
-    [ObservableProperty] private string apellido;
-    [ObservableProperty] private string cedula;
-    [ObservableProperty] private string correo;
-    [ObservableProperty] private string telefono;
-    [ObservableProperty] private string contrasena;
+    [ObservableProperty] private string nombre = string.Empty;
+    [ObservableProperty] private string apellido = string.Empty;
+    [ObservableProperty] private string cedula = string.Empty;
+    [ObservableProperty] private string correo = string.Empty;
+    [ObservableProperty] private string telefono = string.Empty;
+    [ObservableProperty] private string contrasena = string.Empty;
+
+    // Guarda el rol del usuario en edición para no perderlo al Actualizar.
+    private string _rolUsuarioSeleccionado = RolesUsuario.Usuario;
 
     [ObservableProperty] private string nombreError = string.Empty;
     [ObservableProperty] private string apellidoError = string.Empty;
@@ -26,8 +31,7 @@ public partial class UsuariosFormViewModel : ObservableObject
     [ObservableProperty] private string telefonoError = string.Empty;
     [ObservableProperty] private string contrasenaError = string.Empty;
 
-    [ObservableProperty]
-    private bool formularioVisible;
+    [ObservableProperty] private bool formularioVisible;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(NoEnModoEdicion))]
@@ -40,22 +44,36 @@ public partial class UsuariosFormViewModel : ObservableObject
     public string TextoFormulario => EnModoEdicion ? "Modificar Usuario" : "Agregar Usuario";
 
     private readonly UsuariosServices _usuariosServices;
+    private readonly SesionService _sesionService;
 
-    public UsuariosFormViewModel(UsuariosServices usuariosServices)
+    // true solo si quien tiene la sesión abierta es Administrador.
+    public bool PuedeAdministrar => _sesionService.EsAdministrador;
+
+    public UsuariosFormViewModel(UsuariosServices usuariosServices, SesionService sesionService)
     {
         _usuariosServices = usuariosServices;
-        CargarDatos();
+        _sesionService = sesionService;
     }
 
-    private void CargarDatos()
+    [RelayCommand]
+    public async Task CargarDatosAsync()
     {
-        var listaUsuarios = _usuariosServices.GetUsuarios();
+        var listaUsuarios = await _usuariosServices.GetUsuariosAsync();
         UsuariosGroupList = new ObservableCollection<UsuariosLista>(listaUsuarios);
     }
 
     [RelayCommand]
-    private void AlternarModoEdicion()
+    private async Task AlternarModoEdicion()
     {
+        if (!PuedeAdministrar)
+        {
+            if (Shell.Current?.CurrentPage is { } page)
+            {
+                await page.DisplayAlert("Sin permiso", "Solo un administrador puede editar o eliminar usuarios.", "OK");
+            }
+            return;
+        }
+
         EnModoEdicion = !EnModoEdicion;
         if (!EnModoEdicion)
         {
@@ -73,9 +91,18 @@ public partial class UsuariosFormViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void SeleccionarUsuario(UsuariosLista usuario)
+    private async Task SeleccionarUsuario(UsuariosLista usuario)
     {
         if (usuario == null) return;
+
+        if (!PuedeAdministrar)
+        {
+            if (Shell.Current?.CurrentPage is { } page)
+            {
+                await page.DisplayAlert("Sin permiso", "Solo un administrador puede editar o eliminar usuarios.", "OK");
+            }
+            return;
+        }
 
         IdUsuario = usuario.Id;
         Nombre = usuario.Nombre;
@@ -84,6 +111,7 @@ public partial class UsuariosFormViewModel : ObservableObject
         Cedula = usuario.Cedula;
         Telefono = usuario.Telefono;
         Contrasena = usuario.Contrasena;
+        _rolUsuarioSeleccionado = usuario.Rol;
 
         NombreError = string.Empty;
         ApellidoError = string.Empty;
@@ -108,10 +136,13 @@ public partial class UsuariosFormViewModel : ObservableObject
             CorreoElectronico = Correo.Trim(),
             Cedula = Cedula.Trim(),
             Telefono = Telefono.Trim(),
-            Contrasena = Contrasena.Trim()
+            Contrasena = Contrasena.Trim(),
+            // Este registro solo crea cuentas normales; las de Administrador se crean aparte.
+            Rol = RolesUsuario.Usuario
         };
-        _usuariosServices.AddUsuario(usuario);
-        CargarDatos();
+
+        await _usuariosServices.AddUsuarioAsync(usuario);
+        await CargarDatosAsync();
 
         EnModoEdicion = false;
         FormularioVisible = false;
@@ -122,6 +153,15 @@ public partial class UsuariosFormViewModel : ObservableObject
     [RelayCommand]
     private async Task Actualizar()
     {
+        if (!PuedeAdministrar)
+        {
+            if (Shell.Current?.CurrentPage is { } sinPermiso)
+            {
+                await sinPermiso.DisplayAlert("Sin permiso", "Solo un administrador puede editar usuarios.", "OK");
+            }
+            return;
+        }
+
         if (IdUsuario <= 0)
         {
             if (Shell.Current.CurrentPage != null)
@@ -141,10 +181,12 @@ public partial class UsuariosFormViewModel : ObservableObject
             CorreoElectronico = Correo.Trim(),
             Cedula = Cedula.Trim(),
             Telefono = Telefono.Trim(),
-            Contrasena = Contrasena.Trim()
+            Contrasena = Contrasena.Trim(),
+            // Se conserva el rol que ya tenía; esta pantalla no lo cambia.
+            Rol = _rolUsuarioSeleccionado
         };
 
-        bool actualizado = _usuariosServices.ActualizarUsuario(usuarioActualizado);
+        bool actualizado = await _usuariosServices.UpdateUsuarioAsync(usuarioActualizado);
         if (!actualizado)
         {
             if (Shell.Current.CurrentPage != null)
@@ -154,7 +196,7 @@ public partial class UsuariosFormViewModel : ObservableObject
             return;
         }
 
-        CargarDatos();
+        await CargarDatosAsync();
         EnModoEdicion = false;
         FormularioVisible = false;
         LimpiarCampos();
@@ -168,15 +210,16 @@ public partial class UsuariosFormViewModel : ObservableObject
     [RelayCommand]
     private async Task EliminarUsuario(UsuariosLista usuario)
     {
-        int idObjetivo = 0;
-        if (usuario != null)
+        if (!PuedeAdministrar)
         {
-            idObjetivo = usuario.Id;
+            if (Shell.Current?.CurrentPage is { } sinPermiso)
+            {
+                await sinPermiso.DisplayAlert("Sin permiso", "Solo un administrador puede eliminar usuarios.", "OK");
+            }
+            return;
         }
-        else
-        {
-            idObjetivo = IdUsuario;
-        }
+
+        int idObjetivo = usuario != null ? usuario.Id : IdUsuario;
 
         if (idObjetivo <= 0)
         {
@@ -187,10 +230,11 @@ public partial class UsuariosFormViewModel : ObservableObject
             return;
         }
 
-        UsuariosLista existente = usuario;
+        UsuariosLista? existente = usuario;
         if (existente == null)
         {
-            foreach (UsuariosLista item in _usuariosServices.GetUsuarios())
+            var usuariosActuales = await _usuariosServices.GetUsuariosAsync();
+            foreach (UsuariosLista item in usuariosActuales)
             {
                 if (item.Id == idObjetivo)
                 {
@@ -220,8 +264,8 @@ public partial class UsuariosFormViewModel : ObservableObject
             if (!confirmar) return;
         }
 
-        _usuariosServices.RemoveUsuario(existente);
-        CargarDatos();
+        await _usuariosServices.RemoveUsuarioAsync(existente);
+        await CargarDatosAsync();
 
         if (IdUsuario == existente.Id)
         {
@@ -285,11 +329,23 @@ public partial class UsuariosFormViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(Correo))
         {
             CorreoError = "El correo es obligatorio.";
+            return;
         }
-        else
+        if (!Correo.Contains("@"))
         {
-            CorreoError = string.Empty;
+            CorreoError = "El correo debe contener @.";
+            return;
         }
+        foreach (UsuariosLista item in UsuariosGroupList)
+        {
+            if (item.Id != IdUsuario && item.CorreoElectronico?.Trim() == Correo.Trim())
+            {
+                CorreoError = "Este correo ya existe en la base de datos actual.";
+                return;
+            }
+        }
+
+        CorreoError = string.Empty;
     }
 
     private void ValidarTelefono()
@@ -309,11 +365,19 @@ public partial class UsuariosFormViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(Cedula))
         {
             CedulaError = "La cédula es obligatoria.";
+            return;
         }
-        else
+
+        foreach (UsuariosLista item in UsuariosGroupList)
         {
-            CedulaError = string.Empty;
+            if (item.Id != IdUsuario && item.Cedula?.Trim() == Cedula.Trim())
+            {
+                CedulaError = "Esta ya existe, porfavor ingrese otra.";
+                return;
+            }
         }
+
+        CedulaError = string.Empty;
     }
 
     private void ValidarContrasena()
@@ -326,6 +390,14 @@ public partial class UsuariosFormViewModel : ObservableObject
         {
             ContrasenaError = string.Empty;
         }
+    }
+
+    // Se llama al entrar a la pantalla y al cerrar sesión, para no dejar restos de una edición anterior.
+    public void ReiniciarFormulario()
+    {
+        EnModoEdicion = false;
+        FormularioVisible = false;
+        LimpiarCampos();
     }
 
     private void LimpiarCampos()
@@ -344,5 +416,6 @@ public partial class UsuariosFormViewModel : ObservableObject
         TelefonoError = string.Empty;
         ContrasenaError = string.Empty;
         CedulaError = string.Empty;
+        _rolUsuarioSeleccionado = RolesUsuario.Usuario;
     }
 }

@@ -8,9 +8,21 @@ using App_Citas_Medicas.Views;
 
 namespace App_Citas_Medicas.ViewModels;
 
+[QueryProperty(nameof(EspecialidadFiltro), "especialidad")]
 public partial class DoctoresFormViewModel : ObservableObject
 {
     private static readonly Regex SoloLetras = new(@"^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$");
+
+    private string _especialidadFiltro = string.Empty;
+    public string EspecialidadFiltro
+    {
+        get => _especialidadFiltro;
+        set
+        {
+            _especialidadFiltro = Uri.UnescapeDataString(value ?? string.Empty).Trim();
+            _ = CargarDatosAsync();
+        }
+    }
 
     [ObservableProperty] private ObservableCollection<DoctoresGroup> doctoresGroupList = new();
     [ObservableProperty] private int idDoctor;
@@ -20,15 +32,16 @@ public partial class DoctoresFormViewModel : ObservableObject
     [ObservableProperty] private string imagenSeleccionada = string.Empty;
     [ObservableProperty] private string horarioDoctor = string.Empty;
 
+    // Los doctores solo usan el logo de la app como imagen; se deja como lista para reusar el mismo control visual.
+    public List<string> ImagenesDisponibles { get; } = new() { "logo.png" };
+
     [ObservableProperty] private string nombreDoctorError = string.Empty;
     [ObservableProperty] private string especialidadDoctorError = string.Empty;
     [ObservableProperty] private string diasConsultasDoctorError = string.Empty;
     [ObservableProperty] private string imagenError = string.Empty;
     [ObservableProperty] private string horarioDoctorError = string.Empty;
 
-    [ObservableProperty]
-    private bool formularioVisible;
-
+    [ObservableProperty] private bool formularioVisible;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MostrarBotonEliminar))]
     [NotifyPropertyChangedFor(nameof(NoEnModoEdicion))]
@@ -39,27 +52,66 @@ public partial class DoctoresFormViewModel : ObservableObject
     public bool MostrarBotonEliminar => !EnModoEdicion;
     public bool NoEnModoEdicion => !EnModoEdicion;
     public string TextoModoEdicion => EnModoEdicion ? "Modo crear" : "Modo edición";
-    public string TextoFormulario => EnModoEdicion ? "Modificar  Cita" : "Agregar Cita";
-    private readonly DoctroresServices _doctroresServices;
+    public string TextoFormulario => EnModoEdicion ? "Modificar Doctor" : "Agregar Doctor";
 
-    public DoctoresFormViewModel(DoctroresServices doctroresServices)
+    private readonly DoctoresServices _doctoresServices;
+    private readonly SesionService _sesionService;
+
+    // Solo un administrador puede crear, modificar o eliminar doctores.
+    public bool PuedeAdministrar => _sesionService.EsAdministrador;
+
+    public DoctoresFormViewModel(DoctoresServices doctoresServices, SesionService sesionService)
     {
-        _doctroresServices = doctroresServices;
-        CargarDatos();
+        _doctoresServices = doctoresServices;
+        _sesionService = sesionService;
     }
 
-    private void CargarDatos()
+    private async Task<bool> VerificarPermisoAsync()
     {
-        var listaDoctores = _doctroresServices.GetDoctores();
+        if (PuedeAdministrar) return true;
+
+        if (Shell.Current?.CurrentPage is { } page)
+        {
+            await page.DisplayAlert("Sin permiso", "Solo un administrador puede crear, modificar o eliminar doctores.", "OK");
+        }
+        return false;
+    }
+
+    [RelayCommand]
+    public async Task CargarDatosAsync()
+    {
+        var listaDoctores = await _doctoresServices.GetDoctoresAsync();
+        var filtrados = new List<DoctoresLista>();
+
+        if (!string.IsNullOrWhiteSpace(EspecialidadFiltro))
+        {
+            foreach (DoctoresLista item in listaDoctores)
+            {
+                if (string.Equals(item.Especialidad?.Trim(), EspecialidadFiltro, StringComparison.OrdinalIgnoreCase))
+                {
+                    filtrados.Add(item);
+                }
+            }
+        }
+        else
+        {
+            foreach (DoctoresLista item in listaDoctores)
+            {
+                filtrados.Add(item);
+            }
+        }
+
         DoctoresGroupList = new ObservableCollection<DoctoresGroup>
         {
-            new DoctoresGroup("Doctores", listaDoctores)
+            new DoctoresGroup("Doctores", filtrados)
         };
     }
 
     [RelayCommand]
-    private void AlternarModoEdicion()
+    private async Task AlternarModoEdicion()
     {
+        if (!await VerificarPermisoAsync()) return;
+
         EnModoEdicion = !EnModoEdicion;
         if (!EnModoEdicion)
         {
@@ -69,37 +121,47 @@ public partial class DoctoresFormViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void AlternarFormulario()
+    private async Task AlternarFormulario()
     {
+        if (!await VerificarPermisoAsync()) return;
+
         FormularioVisible = !FormularioVisible;
         EnModoEdicion = false;
         LimpiarCampos();
     }
 
+    // Si el admin está en "Modo edición" prellena el formulario; si no, va directo a "Realizar Citas".
     [RelayCommand]
-    private void SeleccionarDoctor(DoctoresLista? doctor)
+    private async Task SeleccionarDoctor(DoctoresLista? doctor)
     {
         if (doctor == null) return;
 
-        IdDoctor = doctor.Id;
-        NombreDoctor = doctor.Nombre;
-        EspecialidadDoctor = doctor.Especialidad;
-        DiasConsultasDoctor = doctor.DiasConsultas;
-        HorarioDoctor = doctor.Horario;
+        if (PuedeAdministrar && EnModoEdicion)
+        {
+            IdDoctor = doctor.Id;
+            NombreDoctor = doctor.Nombre;
+            EspecialidadDoctor = doctor.Especialidad;
+            DiasConsultasDoctor = doctor.DiasConsultas;
+            HorarioDoctor = doctor.Horario;
+            ImagenSeleccionada = doctor.RutaImagen;
 
-        NombreDoctorError = string.Empty;
-        EspecialidadDoctorError = string.Empty;
-        DiasConsultasDoctorError = string.Empty;
-        ImagenError = string.Empty;
-        HorarioDoctorError = string.Empty;
+            NombreDoctorError = string.Empty;
+            EspecialidadDoctorError = string.Empty;
+            DiasConsultasDoctorError = string.Empty;
+            ImagenError = string.Empty;
+            HorarioDoctorError = string.Empty;
 
-        EnModoEdicion = true;
-        FormularioVisible = true;
+            FormularioVisible = true;
+            return;
+        }
+
+        await Shell.Current.GoToAsync($"//Realizar_CitasPage?doctorId={doctor.Id}");
     }
 
     [RelayCommand]
     private async Task AgregarDoctoe()
     {
+        if (!await VerificarPermisoAsync()) return;
         if (!Validar()) return;
 
         var doctor = new DoctoresLista
@@ -107,12 +169,12 @@ public partial class DoctoresFormViewModel : ObservableObject
             Nombre = NombreDoctor.Trim(),
             Especialidad = EspecialidadDoctor.Trim(),
             DiasConsultas = DiasConsultasDoctor.Trim(),
-            Imagen = ImageSource.FromFile(ImagenSeleccionada!),
+            RutaImagen = ImagenSeleccionada!.Trim(),
             Horario = HorarioDoctor.Trim()
         };
 
-        _doctroresServices.AddDoctor(doctor);
-        CargarDatos();
+        await _doctoresServices.AddDoctorAsync(doctor);
+        await CargarDatosAsync();
 
         if (Shell.Current.CurrentPage != null)
         {
@@ -127,6 +189,7 @@ public partial class DoctoresFormViewModel : ObservableObject
     [RelayCommand]
     private async Task Actualizar()
     {
+        if (!await VerificarPermisoAsync()) return;
         if (!Validar()) return;
 
         var doctorActualizado = new DoctoresLista
@@ -136,11 +199,11 @@ public partial class DoctoresFormViewModel : ObservableObject
             Especialidad = EspecialidadDoctor.Trim(),
             DiasConsultas = DiasConsultasDoctor.Trim(),
             Horario = HorarioDoctor.Trim(),
-            Imagen = ImageSource.FromFile(ImagenSeleccionada!)
+            RutaImagen = ImagenSeleccionada!.Trim()
         };
 
-        _doctroresServices.UpdateDoctor(doctorActualizado);
-        CargarDatos();
+        await _doctoresServices.UpdateDoctorAsync(doctorActualizado);
+        await CargarDatosAsync();
 
         if (Shell.Current.CurrentPage != null)
         {
@@ -160,9 +223,24 @@ public partial class DoctoresFormViewModel : ObservableObject
         ValidarImagenSeleccionada();
         ValidarHorarioDoctor();
 
-        return new[] { NombreDoctorError, EspecialidadDoctorError,
-            DiasConsultasDoctorError, ImagenError, HorarioDoctorError }
-            .All(string.IsNullOrEmpty);
+        var errores = new[]
+        {
+            NombreDoctorError,
+            EspecialidadDoctorError,
+            DiasConsultasDoctorError,
+            ImagenError,
+            HorarioDoctorError
+        };
+
+        foreach (string error in errores)
+        {
+            if (!string.IsNullOrEmpty(error))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private void ValidarNombreDoctor()
@@ -204,7 +282,9 @@ public partial class DoctoresFormViewModel : ObservableObject
             DiasConsultasDoctorError = "Los días de consulta del doctor son obligatorios.";
         }
         else
+        {
             DiasConsultasDoctorError = string.Empty;
+        }
     }
 
     private void ValidarImagenSeleccionada()
@@ -231,6 +311,14 @@ public partial class DoctoresFormViewModel : ObservableObject
         }
     }
 
+    // Se llama al entrar a la pantalla y al cerrar sesión, para no dejar restos de una edición anterior.
+    public void ReiniciarFormulario()
+    {
+        EnModoEdicion = false;
+        FormularioVisible = false;
+        LimpiarCampos();
+    }
+
     private void LimpiarCampos()
     {
         IdDoctor = 0;
@@ -248,14 +336,22 @@ public partial class DoctoresFormViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task RealizarCitas()
+    private async Task RealizarCitas(DoctoresLista? doctor)
     {
-        await Shell.Current.GoToAsync(nameof(Realizar_Citas));
+        if (doctor is null)
+        {
+            await Shell.Current.GoToAsync("//Realizar_CitasPage");
+            return;
+        }
+
+        await Shell.Current.GoToAsync($"//Realizar_CitasPage?doctorId={doctor.Id}");
     }
 
     [RelayCommand]
     private async Task Eliminar()
     {
+        if (!await VerificarPermisoAsync()) return;
+
         if (IdDoctor <= 0)
         {
             if (Shell.Current.CurrentPage != null)
@@ -266,9 +362,17 @@ public partial class DoctoresFormViewModel : ObservableObject
         }
 
         int idBuscado = IdDoctor;
-        DoctoresLista? doctor = _doctroresServices
-            .GetDoctores()
-            .FirstOrDefault(d => d.Id == idBuscado);
+        var doctoresActuales = await _doctoresServices.GetDoctoresAsync();
+        DoctoresLista? doctor = null;
+
+        foreach (DoctoresLista item in doctoresActuales)
+        {
+            if (item.Id == idBuscado)
+            {
+                doctor = item;
+                break;
+            }
+        }
 
         if (doctor == null)
         {
@@ -290,8 +394,8 @@ public partial class DoctoresFormViewModel : ObservableObject
             if (!confirmar) return;
         }
 
-        _doctroresServices.RemoveDoctor(doctor);
-        CargarDatos();
+        await _doctoresServices.RemoveDoctorAsync(doctor);
+        await CargarDatosAsync();
         IdDoctor = 0;
 
         if (Shell.Current.CurrentPage != null)
@@ -303,6 +407,7 @@ public partial class DoctoresFormViewModel : ObservableObject
     [RelayCommand]
     private async Task EliminarTarjeta(DoctoresLista? doctor)
     {
+        if (!await VerificarPermisoAsync()) return;
         if (doctor == null) return;
 
         if (Shell.Current.CurrentPage != null)
@@ -316,8 +421,8 @@ public partial class DoctoresFormViewModel : ObservableObject
             if (!confirmar) return;
         }
 
-        _doctroresServices.RemoveDoctor(doctor);
-        CargarDatos();
+        await _doctoresServices.RemoveDoctorAsync(doctor);
+        await CargarDatosAsync();
 
         if (Shell.Current.CurrentPage != null)
         {

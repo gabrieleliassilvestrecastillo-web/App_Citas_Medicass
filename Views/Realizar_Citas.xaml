@@ -2,7 +2,6 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="App_Citas_Medicas.Views.Realizar_Citas"
-             x:Name="PaginaRealizarCitas"
              Title="Realizar Cita"
              Shell.BackgroundColor="#cadaeb"
              Background="#272642">
@@ -14,14 +13,16 @@
                 <Button Text="Formulario"
                         Command="{Binding AlternarFormularioCommand}"
                         Grid.Column="0"
-                        Background="LightSlateGray"/>
+                        Background="LightSlateGray"
+                        IsVisible="{Binding PuedeAdministrar}"/>
 
                 <Button Text="{Binding TextoModoEdicion}"
                         Command="{Binding AlternarModoEdicionCommand}"
                         Grid.Column="1"
-                        Background="LightSlateGray"/>
+                        Background="LightSlateGray"
+                        IsVisible="{Binding PuedeAdministrar}"/>
             </Grid>
-            
+
             <Border IsVisible="{Binding FormularioVisible}"
                     Stroke="Black" 
                     StrokeThickness="1"
@@ -42,9 +43,16 @@
                            Placeholder="Hora" />
                     <Label Text="{Binding HoraError}" 
                            TextColor="Red"/>
-                    <Entry Text="{Binding Estado}" 
+                    <Entry Text="{Binding Estado}"
                            Placeholder="Estado" />
-                    <Label Text="{Binding EstadoError}" 
+                    <Label Text="{Binding EstadoError}"
+                           TextColor="Red"/>
+                    <Picker Title="Selecciona el doctor"
+                            ItemsSource="{Binding DoctoresDisponibles}"
+                            ItemDisplayBinding="{Binding Nombre}"
+                            SelectedItem="{Binding DoctorSeleccionado}"
+                            IsEnabled="{Binding PickerDoctorHabilitado}"/>
+                    <Label Text="{Binding DoctorError}"
                            TextColor="Red"/>
                     <Grid ColumnDefinitions="*,*"
                           ColumnSpacing="10"
@@ -70,9 +78,8 @@
                 </VerticalStackLayout>
             </Border>
 
-            <CollectionView  
-                ItemsSource="{Binding CitasGroupList}"       
-                IsGrouped="True">
+            <CollectionView ItemsSource="{Binding CitasGroupList}"
+                            IsGrouped="True">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
                         <Border Stroke="Black"
@@ -82,11 +89,11 @@
                                 BackgroundColor="#e8ebed">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer
-                                    Command="{Binding BindingContext.SeleccionarCitaCommand, Source={x:Reference PaginaRealizarCitas}}"
+                                    Command="{Binding BindingContext.SeleccionarCitaCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
                                     CommandParameter="{Binding .}" />
                             </Border.GestureRecognizers>
                             <Grid ColumnDefinitions="*, *, *"
-                                  RowDefinitions="Auto, Auto, Auto, Auto, Auto"
+                                  RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto"
                                   ColumnSpacing="5"
                                   RowSpacing="10"
                                   Padding="5">
@@ -95,7 +102,7 @@
                                        TextColor="Black"
                                        FontAttributes="Bold"
                                        HorizontalTextAlignment="Center"
-                                       IsVisible="{Binding BindingContext.EnModoEdicion, Source={x:Reference PaginaRealizarCitas}}"
+                                       IsVisible="{Binding BindingContext.EnModoEdicion, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
                                        Grid.Row="0"
                                        Grid.ColumnSpan="3"/>
                                 <Label Text="Dia"                                       
@@ -119,9 +126,10 @@
                                        HorizontalTextAlignment="Center"
                                        Grid.Row="1"
                                        Grid.Column="2"/>
-                                <Label Text="{Binding Dia}"                                                                        
-                                       FontSize="15"                                     
-                                       TextColor="Black"                                     
+                                <Label Text="{Binding FechaProxima}"
+                                       FontSize="13"
+                                       TextColor="Black"
+                                       FontAttributes="Bold"
                                        HorizontalTextAlignment="Center"
                                        Grid.Row="2"
                                        Grid.Column="0"/>
@@ -137,22 +145,31 @@
                                        HorizontalTextAlignment="Center"
                                        Grid.Row="2"
                                        Grid.Column="2"/>
-                                <Button Text="Agendar"                                                    
+                                <Label Text="{Binding DoctorNombre, StringFormat='Doctor: {0}'}"
+                                       FontSize="15"
+                                       TextColor="Black"
+                                       FontAttributes="Bold"
+                                       HorizontalTextAlignment="Center"
+                                       Grid.Row="3"
+                                       Grid.ColumnSpan="3"/>
+                                <Button Text="Agendar"
+                                        Command="{Binding BindingContext.AgendarCitaCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
+                                        CommandParameter="{Binding .}"
                                         FontSize="20"
                                         TextColor="Black"
                                         FontAttributes="Bold"
                                         WidthRequest="200"
                                         HeightRequest="50"
                                         Background="#d4d2c5"
-                                        Grid.Row="3"                               
+                                        Grid.Row="4"
                                         Grid.Column="1"/>
                                 <Button Text="Eliminar"
-                                        Command="{Binding BindingContext.EliminarCitaCommand, Source={x:Reference PaginaRealizarCitas}}"
+                                        Command="{Binding BindingContext.EliminarCitaCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
                                         CommandParameter="{Binding .}"
-                                        IsVisible="{Binding BindingContext.EnModoEdicion, Source={x:Reference PaginaRealizarCitas}}"
-                                        BackgroundColor="#ff0000"   
+                                        IsVisible="{Binding BindingContext.EnModoEdicion, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
+                                        BackgroundColor="#ff0000"
                                         Grid.Column="1"
-                                        Grid.Row="4"/>
+                                        Grid.Row="5"/>
                             </Grid>
                         </Border>
                     </DataTemplate>
